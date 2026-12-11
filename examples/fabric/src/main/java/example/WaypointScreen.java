@@ -1,0 +1,72 @@
+package example;
+
+import dev.aika.guil.Align;
+import dev.aika.guil.guikit.screen.MinecraftScreen;
+import dev.aika.guil.guikit.widget.MinecraftText;
+import dev.aika.guil.guikit.widget.MinecraftWidgets;
+import dev.aika.guil.ui.Element;
+import dev.aika.guil.ui.Ui;
+import dev.aika.guil.ui.UiNode;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** A session-only settings example. Escape and Cancel discard the draft. */
+final class WaypointScreen extends MinecraftScreen {
+    private record Settings(String name, boolean visible, double range) {}
+
+    private static Settings saved = new Settings("Home", true, 128);
+    private final Screen parent;
+
+    WaypointScreen(Screen parent) {
+        super(Component.translatable("guikit_example.title"));
+        this.parent = parent;
+    }
+
+    @Override
+    protected Element createContent(int width, int height) {
+        return scope -> {
+            var name = scope.state(saved.name());
+            var visible = scope.state(saved.visible());
+            var range = scope.state(saved.range());
+            var header = Ui.row(compass(), MinecraftWidgets.text(getTitle()))
+                .style(s -> s.alignItems(Align.CENTER).gap(6));
+            var inputs = Ui.column(
+                MinecraftWidgets.text(Component.translatable("guikit_example.name")),
+                Ui.textField(name).maxLength(24).placeholder(Component.translatable("guikit_example.hint").getString()),
+                Ui.checkbox(new MinecraftText(font, Component.translatable("guikit_example.visible"))).checked(visible),
+                Ui.hostText(range, value -> new MinecraftText(font,
+                    Component.translatable("guikit_example.range", value.intValue()))),
+                Ui.slider(16, 512, range).step(16).disabled(scope.derived(visible, shown -> !shown))
+            ).style(s -> s.gap(6));
+            var done = Ui.button(new MinecraftText(font, CommonComponents.GUI_DONE))
+                .disabled(scope.derived(name, String::isBlank))
+                .onClick(() -> {
+                    saved = new Settings(name.get().strip(), visible.get(), range.get());
+                    onClose();
+                });
+            var cancel = Ui.button(new MinecraftText(font, CommonComponents.GUI_CANCEL)).onClick(this::onClose);
+            var actions = Ui.row(done, cancel).style(s -> s.gap(6));
+            for (var button : actions.children()) button.style(s -> s.height(20).flexGrow(1).flexBasis(0));
+            var panel = Ui.column(header, inputs, actions).panelBackground(true)
+                .style(s -> s.width(232).padding(12).gap(10));
+            return Ui.column(panel).style(s -> s.fill().center());
+        };
+    }
+
+    private UiNode compass() {
+        // On the title screen the server has not supplied the item components yet.
+        if (minecraft.level != null) return MinecraftWidgets.item(new ItemStack(Items.COMPASS));
+        var texture = Identifier.withDefaultNamespace("textures/item/compass_16.png");
+        return MinecraftWidgets.texture(texture, 16, 16, 0, 0, 16, 16)
+            .hostTooltip(MinecraftWidgets.tooltip(Component.translatable("item.minecraft.compass")));
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.gui.setScreen(parent);
+    }
+}

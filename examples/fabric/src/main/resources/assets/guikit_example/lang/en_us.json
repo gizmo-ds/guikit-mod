@@ -1,0 +1,7 @@
+{
+    "guikit_example.title": "Waypoint settings",
+    "guikit_example.name": "Waypoint name",
+    "guikit_example.hint": "Enter a name",
+    "guikit_example.visible": "Show waypoint",
+    "guikit_example.range": "Visible within %s blocks"
+}

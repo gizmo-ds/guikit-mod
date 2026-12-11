@@ -1,0 +1,16 @@
+{
+    "schemaVersion": 1,
+    "id": "guikit_example",
+    "name": "GUIKit Example",
+    "version": "1.0.0",
+    "environment": "client",
+    "entrypoints": {
+        "modmenu": ["example.ExampleModMenu"]
+    },
+    "depends": {
+        "fabricloader": ">=0.20.1",
+        "minecraft": "26.3",
+        "modmenu": "*",
+        "guikit": ">=0.1.0-SNAPSHOT"
+    }
+}

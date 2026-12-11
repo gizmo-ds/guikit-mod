@@ -1,0 +1,28 @@
+license = "generated at build time"
+
+modLoader = "javafml"
+loaderVersion = "[1,)"
+
+[[mods]]
+modId = "generated-at-build-time"
+displayName = "generated at build time"
+version = "0.0.0-generated-at-build-time"
+authors = "generated at build time"
+description = "generated at build time"
+
+[[mixins]]
+config = "guikit.mixins.json"
+
+[[dependencies.generated-at-build-time]]
+modId = "neoforge"
+type = "required"
+versionRange = "generated at build time"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.generated-at-build-time]]
+modId = "minecraft"
+type = "required"
+versionRange = "generated at build time"
+ordering = "NONE"
+side = "CLIENT"

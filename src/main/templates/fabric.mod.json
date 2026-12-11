@@ -1,0 +1,19 @@
+{
+    "schemaVersion": 1,
+    "id": "generated-at-build-time",
+    "version": "0.0.0-generated-at-build-time",
+    "name": "generated at build time",
+    "description": "generated at build time",
+    "authors": ["generated at build time"],
+    "license": "generated at build time",
+    "environment": "client",
+    "mixins": ["guikit.mixins.json"],
+    "entrypoints": {
+        "main": ["dev.aika.guil.guikit.GizmoUiKit"]
+    },
+    "depends": {
+        "fabricloader": "generated at build time",
+        "minecraft": "generated at build time",
+        "java": "generated at build time"
+    }
+}

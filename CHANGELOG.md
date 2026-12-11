@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to GUIKit are documented here.
+
+This changelog follows [Keep a Changelog 1.1.0](https://keepachangelog.com/zh-CN/1.1.0/).
+Version numbers use the [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) format.
+
+[Unreleased]: https://github.com/gizmo-ds/guikit-mod/commits/main/
+
+## [Unreleased]
+
+### Added
+
+- Added client-only GUIKit builds for Fabric, Forge, and NeoForge.

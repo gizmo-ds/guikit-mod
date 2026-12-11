@@ -74,8 +74,8 @@ public final class VanillaTheme {
     *///?}
     //?}
     //? if <1.21 {
-    /*private static final ResourceLocation LEGACY_CHECKBOX = new ResourceLocation("textures/gui/checkbox.png");
-    private static final ResourceLocation LEGACY_SLIDER = new ResourceLocation("textures/gui/slider.png");
+    /*private static final ResourceLocation LEGACY_CHECKBOX = java.util.Objects.requireNonNull(ResourceLocation.tryParse("textures/gui/checkbox.png"));
+    private static final ResourceLocation LEGACY_SLIDER = java.util.Objects.requireNonNull(ResourceLocation.tryParse("textures/gui/slider.png"));
     *///?}
 
     private VanillaTheme() { }

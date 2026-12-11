@@ -6,6 +6,7 @@ import tools.jackson.core.io.JsonStringEncoder
 
 plugins {
     `java-library`
+    `maven-publish`
     id("me.modmuss50.mod-publish-plugin")
 }
 
@@ -46,6 +47,9 @@ base.archivesName = "$modId-${project.name}"
 
 repositories {
     mavenCentral()
+    maven("https://maven.aika.dev/releases") {
+        content { includeGroup("dev.aika.guil") }
+    }
     if (sc.current.parsed < "26.1") {
         maven("https://maven.parchmentmc.org/") {
             content { includeGroup("org.parchmentmc.data") }
@@ -71,6 +75,7 @@ tasks.withType<JavaCompile>().configureEach {
 tasks.withType<Jar>().configureEach {
     if (this is ShadowJar) return@configureEach
 
+    from(rootProject.file("LICENSE-GUIL"))
     inputs.property("modId", modId)
     for (name in listOf("LICENSE", "NOTICE", "LICENSE.txt", "NOTICE.txt")) {
         from(rootProject.file(name)) {
@@ -92,6 +97,7 @@ val shadowClasspath = configurations.resolvable("shadowClasspath") {
     attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, javaVersion)
 }
 configurations.implementation { extendsFrom(shadowCommon.get()) }
+dependencies.add(shadowCommon.name, "dev.aika.guil:guil-ui:${modProperties["deps.guil"]}")
 
 val needsRemap = modLoader == "forge" || (modLoader == "fabric" && sc.current.parsed < "26.1")
 // Use the loader's JAR so its manifest and nested mod dependencies carry over.
@@ -125,6 +131,19 @@ if (needsRemap) {
 
 val publishDryRun = providers.gradleProperty("publishMods.dryRun").getOrElse("true").toBooleanStrictOrNull()
     ?: error("publishMods.dryRun must be 'true' or 'false'")
+// The published loader JAR already includes GUIL. A second transitive copy would duplicate its classes.
+publishing {
+    publications.create<MavenPublication>("guikit") {
+        artifactId = base.archivesName.get()
+        artifact(publishMods.file) { extension = "jar" }
+        artifact(tasks.named("sourcesJar"))
+    }
+    repositories.maven {
+        name = "localBuild"
+        url = rootProject.layout.buildDirectory.dir("maven").get().asFile.toURI()
+    }
+}
+
 val curseId = modProperties["mod.curseProjectId"].trim()
 val modrinthId = modProperties["mod.modrinthProjectId"].trim()
 val curseToken = providers.environmentVariable("CURSEFORGE_TOKEN").orElse(providers.gradleProperty("CURSEFORGE_TOKEN"))

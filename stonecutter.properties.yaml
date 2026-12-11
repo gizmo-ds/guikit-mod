@@ -29,6 +29,7 @@ minecraft:
   "26.3":
     loaders: [fabric, neoforge]
 
+deps.guil: "0.2.0"
 deps.junit_bom: "6.0.0"
 
 loomx.loom_version: "1.19.7"

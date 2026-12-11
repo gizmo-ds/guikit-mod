@@ -12,12 +12,12 @@ public final class GizmoUiKit implements ModInitializer {
 /*//? if forge {
 /^import net.minecraftforge.fml.common.Mod;
 
-@Mod("guikit")
+@Mod(Constants.MOD_ID)
 ^///?} else {
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
 
-@Mod(value = "guikit", dist = Dist.CLIENT)
+@Mod(value = Constants.MOD_ID, dist = Dist.CLIENT)
 //?}
 public final class GizmoUiKit {
 }

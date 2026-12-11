@@ -27,6 +27,13 @@ val modName = modProperties["mod.name"]
 val modVersion = modProperties["mod.version"]
 val iconName = "${modId}_icon.png"
 
+fun escapeString(value: String) = String(JsonStringEncoder.getInstance().quoteAsCharArray(value))
+val escapedModName = escapeString(modName)
+
+// Reapply the active Stonecutter version after changing mod.id or mod.name in YAML.
+sc.swaps["mod_id"] = "\"${escapeString(modId)}\""
+sc.swaps["mod_name"] = "\"$escapedModName\""
+
 group = modProperties["mod.group"]
 version = modVersion
 
@@ -211,8 +218,7 @@ tasks.processResources {
     if (modLoader == "forge") {
         inputs.property("modName", modName)
         filesMatching("pack.mcmeta") {
-            val escapedName = String(JsonStringEncoder.getInstance().quoteAsCharArray(modName))
-            expand(mapOf("modName" to escapedName))
+            expand(mapOf("modName" to escapedModName))
         }
     } else {
         exclude("pack.mcmeta")

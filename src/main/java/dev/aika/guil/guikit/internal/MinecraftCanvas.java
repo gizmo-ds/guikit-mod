@@ -65,14 +65,14 @@ public final class MinecraftCanvas implements PaintCanvas {
         //?}
     }
 
-    /** Draws a pre-ordered vanilla text run, preserving its styles. */
-    public void drawText(FormattedCharSequence text, int x, int y, int argb, boolean shadow) {
+    /** Draws a pre-ordered vanilla text run with the font used to measure it. */
+    public void drawText(Font textFont, FormattedCharSequence text, int x, int y, int argb, boolean shadow) {
         int color = textColor(argb);
         if ((color >>> 24) < 4) return;
         //? if >=26.1 {
-        graphics.text(font, text, x, y, color, shadow);
+        graphics.text(textFont, text, x, y, color, shadow);
         //?} else {
-        //graphics.drawString(font, text, x, y, color, shadow);
+        //graphics.drawString(textFont, text, x, y, color, shadow);
         //?}
     }
 

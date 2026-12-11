@@ -21,6 +21,10 @@ neoForge {
         register("client") {
             client()
             gameDirectory = layout.projectDirectory.dir("runs/client")
+            // Legacy FML does not discover plain libraries on the development classpath.
+            if (neoForge.versionCapabilities.legacyClasspath()) {
+                additionalRuntimeClasspathConfiguration.extendsFrom(configurations.getByName("shadowCommon"))
+            }
         }
     }
 

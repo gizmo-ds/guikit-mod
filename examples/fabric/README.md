@@ -11,6 +11,23 @@ Open **Mods → GUIKit Example → Configure**. Edit the waypoint name, toggle i
 
 [WaypointScreen](src/main/java/example/WaypointScreen.java) builds the controls once and binds them to GUIL state. [ExampleModMenu](src/main/java/example/ExampleModMenu.java) registers the screen. The example declares `guikit` as a required client mod in [fabric.mod.json](src/main/resources/fabric.mod.json). GUIKit bundles GUIL, so consumers only need the matching GUIKit artifact.
 
+## Moving a vanilla inventory slot
+
+In a survival world, open the same settings screen from the pause menu and choose **Save and open inventory**. The offhand slot moves to the right of the inventory when there is room. Narrow the window or increase the GUI scale to move it back. Escape returns to the game.
+
+[OffhandScreen](src/main/java/example/OffhandScreen.java) uses the player's existing menu. It registers the panel after `super.init()` and binds the offhand slot to a texture node. See [container screens](../../docs/containers.md) for details.
+
+## Optional recipe viewers
+
+The example runs without a recipe viewer by default. To try one, choose either command and reopen the inventory through the settings screen.
+
+```sh
+./gradlew -p examples/fabric -Pviewer=jei runClient
+./gradlew -p examples/fabric -Pviewer=rei runClient
+```
+
+The item list should leave the offhand panel clear. [ExampleJeiPlugin](src/main/java/example/ExampleJeiPlugin.java) and [ExampleReiPlugin](src/main/java/example/ExampleReiPlugin.java) query the current panel bounds on each callback. When the panel disappears, the viewer can use the space again.
+
 ## Embedding in an existing screen
 
 For a screen that already has a base class, keep one `MinecraftUi` instance for the screen's lifetime. Create it with `new MinecraftUi(minecraft, VanillaTheme.INSTANCE)` in `init()`. Call `ui.init(() -> createContent(width, height), width, height)` on every initialization. The supplier runs once per mount, so resizing preserves edits and focus.

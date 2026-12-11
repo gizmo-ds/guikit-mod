@@ -14,4 +14,5 @@ Version numbers use the [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0
 - Added client-only GUIKit builds for Fabric, Forge, and NeoForge.
 - Bundled GUIL 0.2.0 and exposed `MinecraftScreen` and `MinecraftUi` for standalone and embedded interfaces.
 - Added a vanilla theme, Minecraft text, items, textures and tooltips.
-- Added a standalone Fabric example with a Mod Menu settings screen.
+- Added a standalone Fabric example with a Mod Menu settings screen and optional JEI and REI plugins.
+- Added `MinecraftContainerScreen` with native slot bindings, panel exclusion rectangles and a responsive offhand example.

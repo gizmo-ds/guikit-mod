@@ -42,10 +42,12 @@ final class WaypointScreen extends MinecraftScreen {
                     Component.translatable("guikit_example.range", value.intValue()))),
                 Ui.slider(16, 512, range).step(16).disabled(scope.derived(visible, shown -> !shown))
             ).style(s -> s.gap(6));
+            var invalid = scope.derived(name, String::isBlank);
+            Runnable save = () -> saved = new Settings(name.get().strip(), visible.get(), range.get());
             var done = Ui.button(new MinecraftText(font, CommonComponents.GUI_DONE))
-                .disabled(scope.derived(name, String::isBlank))
+                .disabled(invalid)
                 .onClick(() -> {
-                    saved = new Settings(name.get().strip(), visible.get(), range.get());
+                    save.run();
                     onClose();
                 });
             var cancel = Ui.button(new MinecraftText(font, CommonComponents.GUI_CANCEL)).onClick(this::onClose);
@@ -53,6 +55,14 @@ final class WaypointScreen extends MinecraftScreen {
             for (var button : actions.children()) button.style(s -> s.height(20).flexGrow(1).flexBasis(0));
             var panel = Ui.column(header, inputs, actions).panelBackground(true)
                 .style(s -> s.width(232).padding(12).gap(10));
+            var player = minecraft.player;
+            if (player != null && player.containerMenu == player.inventoryMenu && !player.isSpectator() && !player.isCreative()) {
+                var label = Component.translatable("guikit_example.open_inventory");
+                panel.add(Ui.button(new MinecraftText(font, label)).disabled(invalid).onClick(() -> {
+                    save.run();
+                    minecraft.gui.setScreen(new OffhandScreen(player));
+                }).style(s -> s.height(20)));
+            }
             return Ui.column(panel).style(s -> s.fill().center());
         };
     }

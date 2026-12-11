@@ -3,5 +3,7 @@
     "guikit_example.name": "航点名称",
     "guikit_example.hint": "输入名称",
     "guikit_example.visible": "显示航点",
-    "guikit_example.range": "在 %s 格内显示"
+    "guikit_example.range": "在 %s 格内显示",
+    "guikit_example.open_inventory": "保存并打开物品栏",
+    "guikit_example.offhand": "副手"
 }

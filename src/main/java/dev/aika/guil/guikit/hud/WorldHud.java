@@ -23,6 +23,10 @@ public abstract class WorldHud extends MinecraftHud {
             return;
         }
         runtime().layout(); // Resolve pending resizes or content changes before reading the layout box.
+        position(marker, point, scale);
+    }
+
+    static void position(UiNode marker, ScreenPoint point, double scale) {
         var box = marker.bounds();
         double x = point.x() - box.left() - box.width() * 0.5;
         // GUIL zooms around the center. Keep the bottom edge fixed as the height changes.

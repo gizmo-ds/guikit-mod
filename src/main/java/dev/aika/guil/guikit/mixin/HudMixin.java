@@ -28,17 +28,17 @@ public abstract class HudMixin {
     //? if >=26.1 {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void guikit$render(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo ci) {
-        HudRenderer.render(graphics);
+        HudRenderer.render(graphics, delta);
     }
     //?} else if >=1.21.1 {
     /*@Inject(method = "render", at = @At("TAIL"))
     private void guikit$render(GuiGraphics graphics, DeltaTracker delta, CallbackInfo ci) {
-        HudRenderer.render(graphics);
+        HudRenderer.render(graphics, delta);
     }
     *///?} else if fabric {
     /*@Inject(method = "render", at = @At("TAIL"))
     private void guikit$render(GuiGraphics graphics, float partialTick, CallbackInfo ci) {
-        HudRenderer.render(graphics);
+        HudRenderer.render(graphics, partialTick);
     }
     *///?}
 

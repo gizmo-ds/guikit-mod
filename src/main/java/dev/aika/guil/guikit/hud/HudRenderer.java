@@ -2,8 +2,12 @@ package dev.aika.guil.guikit.hud;
 
 import dev.aika.guil.guikit.internal.MinecraftCanvas;
 import dev.aika.guil.guikit.screen.MinecraftUiHost;
+//? if >=1.21.1 {
+import net.minecraft.client.DeltaTracker;
+//?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.locale.Language;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -29,8 +33,25 @@ public final class HudRenderer {
     private static Vec3 camera;
     private static Matrix4f viewProjection;
     private static boolean zeroToOne;
+    //? if >=1.21.1 {
+    private static DeltaTracker ticks;
+    //?} else {
+    //private static float ticks;
+    //?}
 
     private HudRenderer() { }
+
+    static Vec3 cameraPosition() {
+        return viewProjection == null ? null : camera;
+    }
+
+    static float partialTick(Entity entity) {
+        //? if >=1.21.1 {
+        return ticks.getGameTimeDeltaPartialTick(!entity.level().tickRateManager().isEntityFrozen(entity));
+        //?} else {
+        //return ticks;
+        //?}
+    }
 
     public static boolean needsProjection() {
         return MinecraftHud.hasWorldLayers();
@@ -57,14 +78,16 @@ public final class HudRenderer {
     /*// ForgeGui replaces Gui.render without calling super.
     @SubscribeEvent
     public static void afterHud(RenderGuiEvent.Post event) {
-        render(event.getGuiGraphics());
+        render(event.getGuiGraphics(), event.getPartialTick());
     }
     *///?}
 
     //? if >=26.1 {
-    public static void render(GuiGraphicsExtractor graphics) {
+    public static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    //?} else if >=1.21.1 {
+    //public static void render(GuiGraphics graphics, DeltaTracker delta) {
     //?} else {
-    //public static void render(GuiGraphics graphics) {
+    //public static void render(GuiGraphics graphics, float delta) {
     //?}
         if (!MinecraftHud.hasLayers()) return;
         Minecraft client = Minecraft.getInstance();
@@ -79,6 +102,7 @@ public final class HudRenderer {
             language = Language.getInstance();
             MinecraftHud.invalidateTextMetrics();
         }
+        ticks = delta;
         MinecraftHud.renderAll(new MinecraftCanvas(graphics, client.font), graphics.guiWidth(), graphics.guiHeight(),
             theme -> new MinecraftUiHost(client, theme));
     }

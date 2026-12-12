@@ -4,4 +4,4 @@ GUIKit is a client-side Minecraft mod for building screens and HUDs with [GUIL](
 
 Extend `MinecraftScreen` to build a screen, or embed `MinecraftUi` in an existing one. For inventories, [MinecraftContainerScreen](docs/containers.md) binds vanilla slots to GUIL nodes and exposes side panels to recipe viewer plugins.
 
-Register a [MinecraftHud](docs/hud.md) to display in-game information or use [WorldHud](docs/hud.md#world-coordinates) to anchor markers to world coordinates. The [Fabric example](examples/fabric) includes a waypoint HUD, a Mod Menu settings screen and a responsive offhand panel.
+Register a [MinecraftHud](docs/hud.md) for in-game information. Use [WorldHud](docs/hud.md#world-coordinates) for fixed locations and [EntityHud](docs/hud.md#entity-markers) for markers that follow entities. The [Fabric example](examples/fabric) includes a waypoint, mob health bars, a Mod Menu settings screen and a responsive offhand panel.

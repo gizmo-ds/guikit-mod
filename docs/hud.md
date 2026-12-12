@@ -74,3 +74,34 @@ if (point == null || point.distance() > 128) {
 `project` returns a `ScreenPoint` in logical GUI pixels measured from the top left, or `null` when the camera is unavailable or the point is outside the view frustum. Distance is measured from the camera in blocks. Here the label stays at full size up to 12 blocks, then shrinks to a minimum of 65%. A null point hides it until the next placement.
 
 Use one absolutely positioned child of the full-screen root per marker. Update its content before calling `place` on every visible frame. Placement sets the node's base visual, so apply custom animations to its children. Markers draw over terrain, including through walls. On 26.x the camera includes view bobbing and hurt tilt but excludes portal and nausea distortion.
+
+## Entity markers
+
+Extend `EntityHud` to follow a type of entity. This example gives each nearby mob its own health bar. Register it once with `new HealthBars().register()` in your client initializer.
+
+```java
+import dev.aika.guil.guikit.hud.EntityHud;
+import dev.aika.guil.ui.Ui;
+import dev.aika.guil.ui.UiScope;
+import net.minecraft.world.entity.Mob;
+
+final class HealthBars extends EntityHud<Mob> {
+    HealthBars() {
+        super(Mob.class, 24);
+    }
+
+    @Override
+    protected Marker createMarker(Mob mob, UiScope scope) {
+        var bar = Ui.progressBar().fillColor(0xFF63D471);
+        return new Marker(bar, () -> bar.value(mob.getHealth() / mob.getMaxHealth()));
+    }
+}
+```
+
+The range is measured in blocks from the camera to the marker. GUIKit interpolates movement at the entity's render time and anchors the marker's bottom center 0.25 blocks above the bounding box. Override `offset(entity)` to change the gap or `scale(entity, point)` to change the default distance scaling (full size through 12 blocks, minimum 65%).
+
+The camera entity, spectators, dead entities and entities invisible to the local player are skipped. Use `shouldShow(entity)` to narrow the selection further. By default a ray from the camera to the entity's eyes checks block visual shapes and ignores fluids. Override `showThroughWalls(entity)` to return `true` to skip this check. This single ray can hide a partially visible mob.
+
+Return a fresh node from `createMarker`. The callback runs before layout on the first frame and each subsequent visible frame. Use `new Marker(node)` for static content. Each marker has its own `UiScope`. When an entity leaves the view, falls out of range, becomes hidden or disappears, its marker is detached and `scope.onDispose(...)` runs. Returning to view creates a fresh marker. F1 pauses the entire layer, so visibility is checked again when the HUD resumes.
+
+The [Fabric example](../examples/fabric/src/main/java/example/MobHealthHud.java) combines names and health bars. Use data available on the client. Vanilla does not send every mob's active effects to nearby players.

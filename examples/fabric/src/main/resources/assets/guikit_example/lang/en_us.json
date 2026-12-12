@@ -4,6 +4,7 @@
     "guikit_example.hint": "Enter a name",
     "guikit_example.visible": "Show waypoint",
     "guikit_example.range": "Visible within %s blocks",
+    "guikit_example.hud_range": "Range · %s blocks",
     "guikit_example.open_inventory": "Save and open inventory",
     "guikit_example.offhand": "Offhand"
 }

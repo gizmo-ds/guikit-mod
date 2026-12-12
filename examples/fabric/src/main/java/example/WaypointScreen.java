@@ -16,10 +16,14 @@ import net.minecraft.world.item.Items;
 
 /** A session-only settings example. Escape and Cancel discard the draft. */
 final class WaypointScreen extends MinecraftScreen {
-    private record Settings(String name, boolean visible, double range) {}
+    record Settings(String name, boolean visible, double range) {}
 
     private static Settings saved = new Settings("Home", true, 128);
     private final Screen parent;
+
+    static Settings settings() {
+        return saved;
+    }
 
     WaypointScreen(Screen parent) {
         super(Component.translatable("guikit_example.title"));

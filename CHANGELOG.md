@@ -16,3 +16,4 @@ Version numbers use the [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0
 - Added a vanilla theme, Minecraft text, items, textures and tooltips.
 - Added a standalone Fabric example with a Mod Menu settings screen and optional JEI and REI plugins.
 - Added `MinecraftContainerScreen` with native slot bindings, panel exclusion rectangles and a responsive offhand example.
+- Added `MinecraftHud` for in-game overlays and a waypoint HUD linked to the Fabric example's settings.

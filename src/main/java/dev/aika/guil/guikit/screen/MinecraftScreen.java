@@ -181,10 +181,12 @@ public abstract class MinecraftScreen extends Screen {
 
     @Override
     public void removed() {
-        if (this.ui != null) {
-            this.ui.close();
-            this.ui = null;
+        MinecraftUi previous = this.ui;
+        this.ui = null;
+        try {
+            if (previous != null) previous.close();
+        } finally {
+            super.removed();
         }
-        super.removed();
     }
 }

@@ -2,10 +2,7 @@ package dev.aika.guil.guikit.screen;
 
 import dev.aika.guil.guikit.internal.MinecraftCanvas;
 import dev.aika.guil.ui.Element;
-import dev.aika.guil.ui.TextArea;
-import dev.aika.guil.ui.TextField;
 import dev.aika.guil.ui.UiKey;
-import dev.aika.guil.ui.UiNode;
 import dev.aika.guil.ui.UiRuntime;
 import dev.aika.guil.ui.UiTheme;
 //? if >=26.1 {
@@ -173,11 +170,6 @@ public final class MinecraftUi implements AutoCloseable {
     }
 
     private static boolean capturesUnhandledKeys(UiRuntime current) {
-        return current.capturesKeyboard() || capturesTextInput(current);
-    }
-
-    private static boolean capturesTextInput(UiRuntime current) {
-        UiNode focused = current.focused();
-        return focused instanceof TextField || focused instanceof TextArea;
+        return current.capturesKeyboard() || current.capturesTextInput();
     }
 }

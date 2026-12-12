@@ -29,8 +29,7 @@ public abstract class WorldHud extends MinecraftHud {
     static void position(UiNode marker, ScreenPoint point, double scale) {
         var box = marker.bounds();
         double x = point.x() - box.left() - box.width() * 0.5;
-        // GUIL zooms around the center. Keep the bottom edge fixed as the height changes.
-        double y = point.y() - box.bottom() + box.height() * (1 - scale) * 0.5;
-        marker.visual(v -> v.translateX(x).translateY(y).scale(scale));
+        double y = point.y() - box.bottom();
+        marker.transformOrigin(0.5, 1).visual(v -> v.translateX(x).translateY(y).scale(scale));
     }
 }

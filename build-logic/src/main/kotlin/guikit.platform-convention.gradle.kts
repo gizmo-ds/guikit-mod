@@ -47,7 +47,8 @@ base.archivesName = "$modId-${project.name}"
 
 repositories {
     mavenCentral()
-    maven("https://maven.aika.dev/releases") {
+    val guilRepo = if (modProperties["deps.guil"].endsWith("-SNAPSHOT")) "snapshots" else "releases"
+    maven("https://maven.aika.dev/$guilRepo/") {
         content { includeGroup("dev.aika.guil") }
     }
     if (sc.current.parsed < "26.1") {

@@ -1,6 +1,5 @@
 package dev.aika.guil.guikit.hud;
 
-import dev.aika.guil.ui.ReadOnlyState;
 import dev.aika.guil.ui.Ui;
 import dev.aika.guil.ui.UiNode;
 import dev.aika.guil.ui.UiRuntime;
@@ -13,10 +12,10 @@ import java.util.function.BiFunction;
 final class EntityMarkers<T> {
     final UiNode root = Ui.column().style(s -> s.fill());
     private final IdentityHashMap<T, Entry> entries = new IdentityHashMap<>();
-    private final ReadOnlyState<BiFunction<T, UiScope, EntityHud.Marker>> factory;
+    private final BiFunction<T, UiScope, EntityHud.Marker> factory;
 
-    EntityMarkers(UiScope scope, BiFunction<T, UiScope, EntityHud.Marker> factory) {
-        this.factory = scope.state(factory);
+    EntityMarkers(BiFunction<T, UiScope, EntityHud.Marker> factory) {
+        this.factory = factory;
     }
 
     void show(T entity, ScreenPoint point, double scale) {
@@ -50,13 +49,11 @@ final class EntityMarkers<T> {
         double scale;
 
         Entry(T entity) {
-            // switchOn gives each marker a child scope that GUIL disposes when the anchor detaches.
-            anchor = Ui.switchOn(factory, create -> scope -> {
-                var marker = create.apply(entity, scope);
+            anchor = root.mount(scope -> {
+                var marker = factory.apply(entity, scope);
                 update = marker.update();
-                return marker.content();
-            }).style(s -> s.absolute().left(0).top(0));
-            root.add(anchor);
+                return Ui.column(marker.content()).style(s -> s.absolute().left(0).top(0));
+            });
         }
     }
 }

@@ -12,6 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class EntityMarkersTest {
     private record Target(int id) { }
@@ -21,7 +22,7 @@ class EntityMarkersTest {
 
     private UiRuntime mount() {
         return new UiRuntime(scope -> {
-            markers = new EntityMarkers<>(scope, (target, local) -> {
+            markers = new EntityMarkers<>((target, local) -> {
                 var frames = local.state(0);
                 local.onDispose(() -> disposed.add(target));
                 var text = Ui.text(frames, Object::toString);
@@ -72,6 +73,24 @@ class EntityMarkersTest {
             assertEquals("1", label(0).text());
         }
         assertSame(replacement, disposed.get(1));
+    }
+
+    @Test
+    void failedMarkerMountDisposesItsScopeAndCanBeRetried() {
+        var target = new Target(10);
+        markers = new EntityMarkers<>((entity, local) -> {
+            local.onDispose(() -> disposed.add(entity));
+            if (disposed.isEmpty()) throw new IllegalStateException("first mount");
+            return new EntityHud.Marker(Ui.text("retry"));
+        });
+        try (var runtime = new UiRuntime(scope -> markers.root, () -> text -> new Size(text.length(), 8), 100, 100)) {
+            assertThrows(IllegalStateException.class, () -> frame(runtime, target));
+            assertEquals(List.of(target), disposed);
+            assertEquals(List.of(), markers.root.children());
+            frame(runtime, target);
+            assertEquals("retry", label(0).text());
+        }
+        assertEquals(List.of(target, target), disposed);
     }
 
     @Test

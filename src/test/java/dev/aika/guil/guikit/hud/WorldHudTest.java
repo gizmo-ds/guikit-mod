@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class WorldHudTest {
     private UiNode marker;
     private ScreenPoint point;
+    private double scale = 0.5;
     private int paints;
 
     private final WorldHud hud = new WorldHud() {
@@ -31,7 +32,7 @@ class WorldHudTest {
             };
         }
 
-        @Override protected void update() { place(marker, point, 0.5); }
+        @Override protected void update() { place(marker, point, scale); }
     };
 
     private void frame(int width) {
@@ -55,6 +56,23 @@ class WorldHudTest {
             marker.style(s -> s.size(40, 16));
             frame(240);
             assertEquals(new UiRect(50, 32, 70, 40), marker.visibleBounds());
+        }
+    }
+
+    @Test
+    void changingScaleKeepsTheBottomCenterAtTheProjectedPoint() {
+        try (hud) {
+            hud.register();
+            point = new ScreenPoint(60, 40, 10);
+            scale = 1;
+            frame(120);
+            assertEquals(new UiRect(48, 28, 72, 40), marker.visibleBounds());
+            scale = 0.75;
+            frame(120);
+            assertEquals(new UiRect(51, 31, 69, 40), marker.visibleBounds());
+            scale = 1.5;
+            frame(120);
+            assertEquals(new UiRect(42, 22, 78, 40), marker.visibleBounds());
         }
     }
 

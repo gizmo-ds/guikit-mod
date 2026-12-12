@@ -52,7 +52,7 @@ public abstract class EntityHud<T extends Entity> extends WorldHud {
     @Override
     protected final Element createContent() {
         return scope -> {
-            markers = new EntityMarkers<>(scope, this::createMarker);
+            markers = new EntityMarkers<>(this::createMarker);
             scope.onDispose(() -> markers = null);
             return markers.root;
         };

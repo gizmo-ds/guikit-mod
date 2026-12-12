@@ -37,6 +37,7 @@ public final class VanillaTheme {
         .buttonPainter(VanillaTheme::paintButton)
         .checkboxPainter(VanillaTheme::paintCheckbox)
         .sliderPainter(VanillaTheme::paintSlider)
+        .textFieldSurfacePainter(VanillaTheme::paintTextField)
         .textAreaPainter(VanillaTheme::paintTextField)
         .dropdownButtonPainter(VanillaTheme::paintButton)
         .panelPainter(VanillaTheme::paintPanel)
@@ -123,25 +124,23 @@ public final class VanillaTheme {
     private static void paintSlider(PaintContext context) {
         if (!(context.node() instanceof Slider slider)) return;
         UiRect bounds = context.bounds();
-        double ratio = slider.max() > slider.min()
-            ? (slider.value() - slider.min()) / (slider.max() - slider.min()) : 0.0;
-        int thumbX = bounds.left() + (int) (ratio * Math.max(0, bounds.width() - 8));
+        UiRect thumb = slider.thumbBounds();
         //? if >=1.21 {
         sprite(context, context.focused() ? SLIDER_HIGHLIGHTED : SLIDER,
             bounds.left(), bounds.top(), bounds.width(), bounds.height());
         sprite(context, !context.disabled() && (context.hovered() || context.pressed()) ? SLIDER_HANDLE_HIGHLIGHTED : SLIDER_HANDLE,
-            thumbX, bounds.top(), 8, bounds.height());
+            thumb.left(), bounds.top(), thumb.width(), bounds.height());
         //?} else {
         /*legacyNineSlice(context, LEGACY_SLIDER, bounds.left(), bounds.top(), bounds.width(), bounds.height(),
             20, 4, 200, 20, context.focused() ? 20 : 0);
-        legacyNineSlice(context, LEGACY_SLIDER, thumbX, bounds.top(), 8, bounds.height(), 20, 4, 200, 20,
+        legacyNineSlice(context, LEGACY_SLIDER, thumb.left(), bounds.top(), thumb.width(), bounds.height(), 20, 4, 200, 20,
             !context.disabled() && (context.hovered() || context.pressed()) ? 60 : 40);
         *///?}
     }
 
     private static void paintCheckbox(PaintContext context) {
         if (!(context.node() instanceof Checkbox checkbox)) return;
-        UiRect box = context.node().children().get(0).bounds();
+        UiRect box = checkbox.indicatorBounds();
         boolean checked = checkbox.checked();
         boolean highlighted = context.focused();
         //? if >=1.21 {

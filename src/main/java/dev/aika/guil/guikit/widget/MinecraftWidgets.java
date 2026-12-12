@@ -28,6 +28,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 //? if >=1.20.5 {
 import net.minecraft.core.Holder;
 //?}
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier;
@@ -38,6 +39,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Objects;
+import java.util.UUID;
 
 /** Small bridges between GUIL and Minecraft's native rendering. */
 public final class MinecraftWidgets {
@@ -50,6 +52,16 @@ public final class MinecraftWidgets {
 
     public static HostTextNode text(Component component) {
         return text(Minecraft.getInstance().font, component);
+    }
+
+    /** A flat player face including the outer skin layer. */
+    public static CustomNode playerFace(AbstractClientPlayer player, int size) {
+        return PlayerTextures.face(PlayerTextures.of(player), size);
+    }
+
+    /** Uses the client's current skin for this UUID, falling back to the default skin. */
+    public static CustomNode playerFace(UUID uuid, int size) {
+        return PlayerTextures.face(PlayerTextures.of(uuid), size);
     }
 
     /** Draws an ordinary texture region, scaled to the given size. */

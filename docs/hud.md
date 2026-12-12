@@ -127,4 +127,10 @@ The camera entity, spectators, dead entities and entities invisible to the local
 
 Return a fresh node from `createMarker`. The callback runs before layout on the first frame and each subsequent visible frame. Use `new Marker(node)` for static content. Each marker has its own `UiScope`. When an entity leaves the view, falls out of range, becomes hidden or disappears, its marker is detached and `scope.onDispose(...)` runs. Returning to view creates a fresh marker. F1 pauses the entire layer, so visibility is checked again when the HUD resumes.
 
-The [Fabric example](../examples/fabric/src/main/java/example/MobHealthHud.java) combines names and health bars. Use data available on the client. Vanilla does not send every mob's active effects to nearby players.
+### Portraits and status icons
+
+The [Fabric example](../examples/fabric/src/main/java/example/MobHealthHud.java) uses `MinecraftWidgets.texture` to draw the front of a creeper, zombie, husk, skeleton or wither skeleton's head beside the health bar. Each uses an 8×8 region at (8, 8), with texture dimensions specific to the model. Other mobs keep the name and bar without an empty portrait slot. For a different model, supply its own region or a dedicated portrait texture.
+
+`MinecraftWidgets.effectIcon(instance.getEffect(), 18)` draws a status icon at vanilla size in logical GUI pixels. It resolves the sprite from the current resource pack. The caller controls visibility, ordering and duration. The example checks `showIcon()`, shows up to six harmful effects at half size, and hides the row when none remain.
+
+Vanilla does not send every mob's active effects to nearby players. The example reads only effects known to the client. If your mod needs a complete list, synchronize that data from your server and pass the resulting effect types to the same widget.

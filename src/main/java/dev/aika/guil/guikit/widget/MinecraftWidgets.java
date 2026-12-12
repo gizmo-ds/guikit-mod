@@ -9,6 +9,11 @@ import dev.aika.guil.ui.Ui;
 import dev.aika.guil.ui.UiRect;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+//? if >=26.2 {
+import net.minecraft.client.gui.Hud;
+//?} else if >=1.21.6 {
+//import net.minecraft.client.gui.Gui;
+//?}
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else {
@@ -20,12 +25,16 @@ import net.minecraft.client.renderer.RenderPipelines;
 //? if >=1.21.2 && <1.21.6 {
 //import net.minecraft.client.renderer.RenderType;
 //?}
+//? if >=1.20.5 {
+import net.minecraft.core.Holder;
+//?}
 import net.minecraft.network.chat.Component;
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier;
 //?} else {
 //import net.minecraft.resources.ResourceLocation;
 //?}
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Objects;
@@ -83,6 +92,39 @@ public final class MinecraftWidgets {
                                      float u, float v, int textureWidth, int textureHeight) {
     *///?}
         return texture(texture, width, height, u, v, width, height, textureWidth, textureHeight);
+    }
+
+    /** Draws the resource pack's effect icon without a frame, timer or visibility policy. */
+    //? if >=1.20.5 {
+    public static CustomNode effectIcon(Holder<MobEffect> effect, int size) {
+    //?} else {
+    //public static CustomNode effectIcon(MobEffect effect, int size) {
+    //?}
+        Objects.requireNonNull(effect, "effect must not be null");
+        if (size <= 0) throw new IllegalArgumentException("size must be positive");
+        return sized(size, size, context -> {
+            //? if >=26.1 {
+            var graphics = context.canvas().unwrap(GuiGraphicsExtractor.class);
+            //?} else {
+            //var graphics = context.canvas().unwrap(GuiGraphics.class);
+            //?}
+            if (graphics == null) return;
+            UiRect box = context.bounds();
+            //? if >=26.2 {
+            var sprite = Hud.getMobEffectSprite(effect);
+            //?} else if >=1.21.6 {
+            //var sprite = Gui.getMobEffectSprite(effect);
+            //?} else {
+            //var sprite = Minecraft.getInstance().getMobEffectTextures().get(effect);
+            //?}
+            //? if >=1.21.6 {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, box.left(), box.top(), box.width(), box.height(), tint(context));
+            //?} else if >=1.21.2 {
+            //graphics.blitSprite(RenderType::guiTextured, sprite, box.left(), box.top(), box.width(), box.height());
+            //?} else {
+            //graphics.blit(box.left(), box.top(), 0, box.width(), box.height(), sprite);
+            //?}
+        });
     }
 
     /** A 16 by 16 item, including stack count, durability and cooldown decorations. */

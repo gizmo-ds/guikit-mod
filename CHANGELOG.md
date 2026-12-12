@@ -21,3 +21,4 @@ Version numbers use the [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0
 - Added `EntityHud` for markers that follow entities, with block occlusion checks and a mob health bar example.
 - Added optional screen-space tilt for world and entity markers, demonstrated by the mob health bars.
 - Added optional bilinear filtering and 2× or 4× supersampling for screen and HUD panels.
+- Added `MinecraftWidgets.effectIcon` for resource-pack-aware status icons and demonstrated portraits and debuffs in the Fabric health bar example.

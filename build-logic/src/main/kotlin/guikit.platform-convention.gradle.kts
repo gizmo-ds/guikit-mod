@@ -235,6 +235,11 @@ val customIcon = rootProject.file(".custom/assets/icon.png")
 val modIcon = customIcon.takeIf { it.isFile } ?: rootProject.file("assets/icon.png")
 
 tasks.processResources {
+    if (sc.current.parsed < "1.21.6") {
+        filesMatching("guikit.mixins.json") {
+            filter { line -> line.takeUnless { it.trimStart().startsWith("\"Surface") } }
+        }
+    }
     if (modLoader == "forge") {
         inputs.property("modName", modName)
         filesMatching("pack.mcmeta") {

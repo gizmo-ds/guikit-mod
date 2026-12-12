@@ -1,7 +1,9 @@
 package dev.aika.guil.guikit.internal;
 
+import dev.aika.guil.guikit.render.RenderQuality;
 import dev.aika.guil.ui.PaintCanvas;
 import dev.aika.guil.ui.UiNode;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,15 +20,17 @@ import java.util.Objects;
 /** Draws GUIL in logical screen pixels. Custom painters can unwrap the native graphics object. */
 public final class MinecraftCanvas implements PaintCanvas {
     //? if >=26.1 {
-    private final GuiGraphicsExtractor graphics;
+    private GuiGraphicsExtractor graphics;
     //?} else {
-    //private final GuiGraphics graphics;
+    //private GuiGraphics graphics;
     //?}
     private final Font font;
     private final Deque<Double> opacityStack = new ArrayDeque<>();
     private double opacity = 1.0;
     private IdentityHashMap<UiNode, MarkerTilt> markers;
     private MarkerTilt tilt;
+    private RenderQuality quality = RenderQuality.NONE;
+    private int offsetX, offsetY;
 
     //? if >=26.1 {
     public MinecraftCanvas(GuiGraphicsExtractor graphics, Font font) {
@@ -53,14 +57,56 @@ public final class MinecraftCanvas implements PaintCanvas {
         markers.put(node, transform);
     }
 
+    public static void closeSurfaces() {
+        //? if >=1.21.6 {
+        SurfaceAtlas.closeAll();
+        //?} else {
+        //LegacySurface.close();
+        //?}
+    }
+
+    public void quality(RenderQuality quality) {
+        this.quality = Objects.requireNonNull(quality);
+    }
+
     @Override
     public boolean interceptsSubtree(UiNode node) {
-        return markers != null && tilt == null && markers.containsKey(node);
+        return (quality != RenderQuality.NONE && node.parent().parent() == null && opacityStack.isEmpty())
+            || (markers != null && tilt == null && markers.containsKey(node));
     }
 
     @Override
     public void paintSubtree(UiNode node, Runnable paint) {
         MarkerTilt transform = markers == null ? null : markers.get(node);
+        if (quality != RenderQuality.NONE) {
+            int scale = (int) Minecraft.getInstance().getWindow().getGuiScale();
+            var area = SurfaceArea.of(node.visibleBounds(), transform, scale, quality);
+            if (area != null) {
+                MarkerTilt composite = quality == RenderQuality.LINEAR ? transform : null;
+                MarkerTilt capture = quality == RenderQuality.LINEAR ? null : transform;
+                //? if >=1.21.6 {
+                var slot = SurfaceAtlas.reserve(area, graphics.guiWidth(), graphics.guiHeight());
+                if (slot != null) {
+                    var parent = graphics;
+                    graphics = slot.graphics();
+                    offsetX = slot.rect().left() - area.left();
+                    offsetY = slot.rect().top() - area.top();
+                    try {
+                        graphics.pose().translate(offsetX, offsetY);
+                        withTilt(capture, paint);
+                    } finally {
+                        graphics = parent;
+                        offsetX = offsetY = 0;
+                    }
+                    withTilt(composite, () -> slot.composite((dev.aika.guil.guikit.mixin.SurfaceBlit) parent, area));
+                    return;
+                }
+                //?} else {
+                /*LegacySurface.draw(graphics, area, composite, () -> withTilt(capture, paint));
+                return;
+                *///?}
+            }
+        }
         withTilt(transform, paint);
     }
 
@@ -128,10 +174,14 @@ public final class MinecraftCanvas implements PaintCanvas {
 
     @Override
     public void pushClip(int left, int top, int right, int bottom) {
+        //? if <1.21.6 {
+        /*var rect = tilt == null ? new dev.aika.guil.ui.UiRect(left, top, right, bottom) : tilt.clip(left, top, right, bottom);
+        if (LegacySurface.clip(graphics, rect)) return;
+        *///?}
         // GUIL has already transformed clips into viewport coordinates. Newer clients apply the pose again.
         //? if >=1.21.6 {
         graphics.pose().pushMatrix();
-        graphics.pose().identity();
+        graphics.pose().identity().translate(offsetX, offsetY);
         //?} else if >=1.21.2 {
         /*graphics.pose().pushPose();
         graphics.pose().setIdentity();
@@ -151,6 +201,9 @@ public final class MinecraftCanvas implements PaintCanvas {
 
     @Override
     public void popClip() {
+        //? if <1.21.6 {
+        //if (LegacySurface.clip(graphics, null)) return;
+        //?}
         graphics.disableScissor();
     }
 

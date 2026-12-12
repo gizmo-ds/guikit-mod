@@ -1,6 +1,7 @@
 package dev.aika.guil.guikit.screen;
 
 import dev.aika.guil.guikit.internal.MinecraftCanvas;
+import dev.aika.guil.guikit.render.RenderQuality;
 import dev.aika.guil.ui.Element;
 import dev.aika.guil.ui.UiKey;
 import dev.aika.guil.ui.UiRuntime;
@@ -25,9 +26,15 @@ public final class MinecraftUi implements AutoCloseable {
     private final Minecraft minecraft;
     private final UiTheme theme;
     private final CodePointInput codePointInput = new CodePointInput();
+    private final RenderQuality quality;
     private UiRuntime runtime;
 
     public MinecraftUi(Minecraft minecraft, UiTheme theme) {
+        this(minecraft, theme, RenderQuality.NONE);
+    }
+
+    public MinecraftUi(Minecraft minecraft, UiTheme theme, RenderQuality quality) {
+        this.quality = Objects.requireNonNull(quality);
         this.minecraft = Objects.requireNonNull(minecraft, "minecraft");
         this.theme = Objects.requireNonNull(theme, "theme");
     }
@@ -58,7 +65,9 @@ public final class MinecraftUi implements AutoCloseable {
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Runnable paintBehindOverlays) {
         UiRuntime current = this.runtime;
         if (current != null) {
-            current.render(new MinecraftCanvas(graphics, this.minecraft.font), mouseX, mouseY, paintBehindOverlays);
+            var canvas = new MinecraftCanvas(graphics, this.minecraft.font);
+            canvas.quality(quality);
+            current.render(canvas, mouseX, mouseY, paintBehindOverlays);
         }
     }
     //?} else {
@@ -69,7 +78,9 @@ public final class MinecraftUi implements AutoCloseable {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, Runnable paintBehindOverlays) {
         UiRuntime current = this.runtime;
         if (current != null) {
-            current.render(new MinecraftCanvas(graphics, this.minecraft.font), mouseX, mouseY, paintBehindOverlays);
+            var canvas = new MinecraftCanvas(graphics, this.minecraft.font);
+            canvas.quality(quality);
+            current.render(canvas, mouseX, mouseY, paintBehindOverlays);
         }
     }
     *///?}

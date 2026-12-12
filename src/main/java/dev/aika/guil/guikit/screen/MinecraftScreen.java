@@ -1,5 +1,6 @@
 package dev.aika.guil.guikit.screen;
 
+import dev.aika.guil.guikit.render.RenderQuality;
 import dev.aika.guil.guikit.theme.VanillaTheme;
 import dev.aika.guil.ui.Element;
 import dev.aika.guil.ui.UiRuntime;
@@ -31,6 +32,9 @@ public abstract class MinecraftScreen extends Screen {
     /** Builds the content on the initial mount; resizes reuse the mounted tree. */
     protected abstract Element createContent(int width, int height);
 
+    /** Filtering for bounded direct children of the viewport. */
+    protected RenderQuality renderQuality() { return RenderQuality.NONE; }
+
     protected UiTheme theme() {
         return VanillaTheme.INSTANCE;
     }
@@ -46,7 +50,7 @@ public abstract class MinecraftScreen extends Screen {
     @Override
     protected void init() {
         if (this.ui == null) {
-            this.ui = new MinecraftUi(this.minecraft, this.theme());
+            this.ui = new MinecraftUi(this.minecraft, this.theme(), renderQuality());
         }
         this.ui.init(() -> this.createContent(this.width, this.height), this.width, this.height);
     }

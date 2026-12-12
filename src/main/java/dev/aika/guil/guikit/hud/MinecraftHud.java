@@ -1,5 +1,7 @@
 package dev.aika.guil.guikit.hud;
 
+import dev.aika.guil.guikit.internal.MinecraftCanvas;
+import dev.aika.guil.guikit.render.RenderQuality;
 import dev.aika.guil.guikit.theme.VanillaTheme;
 import dev.aika.guil.ui.Element;
 import dev.aika.guil.ui.PaintCanvas;
@@ -28,6 +30,9 @@ public abstract class MinecraftHud implements AutoCloseable {
 
     /** Builds a fresh tree on the first visible frame in each level. */
     protected abstract Element createContent();
+
+    /** Filtering for bounded direct children of the viewport. */
+    protected RenderQuality renderQuality() { return RenderQuality.NONE; }
 
     protected UiTheme theme() {
         return VanillaTheme.INSTANCE;
@@ -102,6 +107,7 @@ public abstract class MinecraftHud implements AutoCloseable {
             var viewport = runtime.viewport();
             if (viewport.width() != width || viewport.height() != height) runtime.resize(width, height);
         }
+        if (canvas instanceof MinecraftCanvas backend) backend.quality(renderQuality());
         updateFrame(canvas);
         if (runtime != null) runtime.render(canvas);
     }

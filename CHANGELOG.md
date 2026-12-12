@@ -20,3 +20,4 @@ Version numbers use the [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0
 - Added `WorldHud` and `ScreenPoint` for world markers with frustum clipping and distance scaling.
 - Added `EntityHud` for markers that follow entities, with block occlusion checks and a mob health bar example.
 - Added optional screen-space tilt for world and entity markers, demonstrated by the mob health bars.
+- Added optional bilinear filtering and 2× or 4× supersampling for screen and HUD panels.

@@ -2,6 +2,7 @@ package example;
 
 import dev.aika.guil.Align;
 import dev.aika.guil.guikit.hud.EntityHud;
+import dev.aika.guil.guikit.render.RenderQuality;
 import dev.aika.guil.guikit.widget.MinecraftWidgets;
 import dev.aika.guil.ui.TextHorizontalAlign;
 import dev.aika.guil.ui.Ui;
@@ -17,6 +18,11 @@ final class MobHealthHud extends EntityHud<Mob> {
     @Override
     protected Billboard billboard() {
         return Billboard.CAMERA;
+    }
+
+    @Override
+    protected RenderQuality renderQuality() {
+        return RenderQuality.SSAA_2X;
     }
 
     @Override

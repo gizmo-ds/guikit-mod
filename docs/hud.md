@@ -85,12 +85,15 @@ Override `billboard()` in a `WorldHud` or `EntityHud` to tilt the entire marker 
 
 Both tilt modes use a screen-space affine approximation. Opposite edges stay parallel and the bottom center stays anchored. Layout and `visibleBounds()` retain their untilted coordinates. Minecraft clips to the enclosing rectangle, so tightly clipped content can extend slightly beyond a slanted edge.
 
+For smoother edges on tilted text and bars, enable [panel filtering](rendering.md) as in the example below.
+
 ## Entity markers
 
 Extend `EntityHud` to follow a type of entity. This example gives each nearby mob its own health bar. Register it once with `new HealthBars().register()` in your client initializer.
 
 ```java
 import dev.aika.guil.guikit.hud.EntityHud;
+import dev.aika.guil.guikit.render.RenderQuality;
 import dev.aika.guil.ui.Ui;
 import dev.aika.guil.ui.UiScope;
 import net.minecraft.world.entity.Mob;
@@ -103,6 +106,11 @@ final class HealthBars extends EntityHud<Mob> {
     @Override
     protected Billboard billboard() {
         return Billboard.CAMERA;
+    }
+
+    @Override
+    protected RenderQuality renderQuality() {
+        return RenderQuality.SSAA_2X;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package dev.aika.guil.guikit.screen;
 
+import dev.aika.guil.guikit.render.RenderQuality;
 import dev.aika.guil.guikit.theme.VanillaTheme;
 import dev.aika.guil.ui.Element;
 import dev.aika.guil.ui.UiNode;
@@ -52,6 +53,9 @@ public abstract class MinecraftContainerScreen<T extends AbstractContainerMenu> 
     /** Called once per mount. The root covers the whole screen, including the area outside the menu. */
     protected abstract Element createContent(int width, int height);
 
+    /** Filtering for bounded direct children of the viewport. */
+    protected RenderQuality renderQuality() { return RenderQuality.NONE; }
+
     protected UiTheme theme() {
         return VanillaTheme.INSTANCE;
     }
@@ -63,7 +67,7 @@ public abstract class MinecraftContainerScreen<T extends AbstractContainerMenu> 
     @Override
     protected void init() {
         super.init();
-        if (ui == null) ui = new MinecraftUi(minecraft, theme());
+        if (ui == null) ui = new MinecraftUi(minecraft, theme(), renderQuality());
         ui.init(() -> createContent(width, height), width, height);
         if (panels == null) panels = new ContainerPanels(runtime());
     }

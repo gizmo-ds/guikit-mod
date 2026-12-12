@@ -4,6 +4,9 @@ import dev.aika.guil.guikit.internal.MinecraftCanvas;
 import dev.aika.guil.guikit.screen.MinecraftUiHost;
 import net.minecraft.client.Minecraft;
 import net.minecraft.locale.Language;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else {
@@ -23,8 +26,32 @@ import net.minecraftforge.fml.common.Mod;
 //?}
 public final class HudRenderer {
     private static Language language;
+    private static Vec3 camera;
+    private static Matrix4f viewProjection;
+    private static boolean zeroToOne;
 
     private HudRenderer() { }
+
+    public static boolean needsProjection() {
+        return MinecraftHud.hasWorldLayers();
+    }
+
+    public static void capture(Vec3 position, Matrix4f matrix, boolean zeroToOneDepth) {
+        camera = position;
+        // Older clients can start a level with a zero FOV until the first game tick.
+        viewProjection = matrix.isFinite() ? matrix : null;
+        zeroToOne = zeroToOneDepth;
+    }
+
+    static ScreenPoint project(Vec3 position, int width, int height) {
+        if (viewProjection == null) return null;
+        // Subtract in double precision before converting to the renderer's float matrix.
+        double x = position.x - camera.x;
+        double y = position.y - camera.y;
+        double z = position.z - camera.z;
+        var clip = viewProjection.transform(new Vector4f((float) x, (float) y, (float) z, 1));
+        return ScreenPoint.fromClip(clip.x, clip.y, clip.z, clip.w, zeroToOne, width, height, x * x + y * y + z * z);
+    }
 
     //? if forge {
     /*// ForgeGui replaces Gui.render without calling super.
@@ -58,6 +85,8 @@ public final class HudRenderer {
 
     public static void reset() {
         language = null;
+        camera = null;
+        viewProjection = null;
         MinecraftHud.reset();
     }
 }

@@ -70,6 +70,13 @@ public abstract class MinecraftHud implements AutoCloseable {
         return !LAYERS.isEmpty();
     }
 
+    static boolean hasWorldLayers() {
+        for (MinecraftHud layer : LAYERS) {
+            if (layer instanceof WorldHud) return true;
+        }
+        return false;
+    }
+
     static void invalidateTextMetrics() {
         for (MinecraftHud layer : LAYERS) {
             if (layer.runtime != null) layer.runtime.invalidateTextMetrics();

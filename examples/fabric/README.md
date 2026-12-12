@@ -9,7 +9,9 @@ This standalone mod consumes the GUIKit JAR from the local Maven repository. Wit
 
 Open **Mods → GUIKit Example → Configure**. Edit the waypoint name, toggle its visibility and adjust its range. **Done** saves changes for this session. **Cancel** or Escape discards them.
 
-In a world, the [waypoint HUD](src/main/java/example/WaypointHud.java) shows a compass, the saved name and the range selected with the slider in the upper left. Press F1 to hide the HUD or disable **Show waypoint** to hide just the panel. See [in-game HUDs](../../docs/hud.md) for the lifecycle.
+In a world, the [waypoint HUD](src/main/java/example/WaypointHud.java) shows a compass, the saved name and the selected range in the upper left. When first shown in each level, it places a marker 12 blocks along your line of sight and 2 blocks up. Turn or walk away to see the marker stay in place and shrink with distance. The range slider controls how far away you can see it.
+
+Press F1 to hide the HUD or disable **Show waypoint** to hide both the panel and marker. See [world coordinates](../../docs/hud.md#world-coordinates) for the API.
 
 [WaypointScreen](src/main/java/example/WaypointScreen.java) builds the controls once and binds them to GUIL state. [ExampleModMenu](src/main/java/example/ExampleModMenu.java) registers the screen. The example declares `guikit` as a required client mod in [fabric.mod.json](src/main/resources/fabric.mod.json). GUIKit bundles GUIL, so consumers only need the matching GUIKit artifact.
 

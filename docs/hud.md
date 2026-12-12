@@ -28,3 +28,49 @@ Call `new StatusHud().register()` once on the client thread. Keep the instance i
 - Changing levels or disconnecting disposes the tree and keeps the registration for the next level. Use `scope.onDispose(...)` to remove listeners and clear references to world data.
 
 The [waypoint example](../examples/fabric/src/main/java/example/WaypointHud.java) reads settings saved by a separate screen. Its [client initializer](../examples/fabric/src/main/java/example/ExampleClient.java) registers the layer.
+
+## World coordinates
+
+Extend `WorldHud` for markers tied to a position in the current level. Register it like any other HUD. Each call to `place` aligns the bottom center of a node with the projected point.
+
+```java
+import dev.aika.guil.guikit.hud.WorldHud;
+import dev.aika.guil.ui.Element;
+import dev.aika.guil.ui.Ui;
+import dev.aika.guil.ui.UiNode;
+import net.minecraft.world.phys.Vec3;
+
+final class CampHud extends WorldHud {
+    private final Vec3 camp = new Vec3(12.5, 70, -8.5);
+    private UiNode label;
+
+    @Override
+    protected Element createContent() {
+        return scope -> {
+            label = Ui.text("Camp").style(s -> s.absolute().left(0).top(0));
+            scope.onDispose(() -> label = null);
+            return Ui.column(label).style(s -> s.fill());
+        };
+    }
+
+    @Override
+    protected void update() {
+        place(label, camp);
+    }
+}
+```
+
+For distance scaling or a range limit, replace `place(label, camp)` with the following lines.
+
+```java
+var point = project(camp);
+if (point == null || point.distance() > 128) {
+    place(label, null, 1);
+} else {
+    place(label, point, point.scale(12, 0.65));
+}
+```
+
+`project` returns a `ScreenPoint` in logical GUI pixels measured from the top left, or `null` when the camera is unavailable or the point is outside the view frustum. Distance is measured from the camera in blocks. Here the label stays at full size up to 12 blocks, then shrinks to a minimum of 65%. A null point hides it until the next placement.
+
+Use one absolutely positioned child of the full-screen root per marker. Update its content before calling `place` on every visible frame. Placement sets the node's base visual, so apply custom animations to its children. Markers draw over terrain, including through walls. On 26.x the camera includes view bobbing and hurt tilt but excludes portal and nausea distortion.

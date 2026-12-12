@@ -70,7 +70,17 @@ public abstract class MinecraftHud implements AutoCloseable {
     }
 
     static void reset() {
-        LAYERS.forEach(MinecraftHud::unmount);
+        Throwable failure = null;
+        for (MinecraftHud layer : LAYERS) {
+            try {
+                layer.unmount();
+            } catch (RuntimeException | Error ex) {
+                if (failure == null) failure = ex;
+                else if (failure != ex) failure.addSuppressed(ex);
+            }
+        }
+        if (failure instanceof RuntimeException ex) throw ex;
+        if (failure instanceof Error ex) throw ex;
     }
 
     static boolean hasLayers() {

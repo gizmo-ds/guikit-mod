@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MinecraftHudTest {
@@ -36,6 +37,7 @@ class MinecraftHudTest {
         State<Integer> frames;
         boolean visible = true;
         int disposed;
+        Runnable onDispose = () -> { };
 
         Counter(String name) { this.name = name; }
 
@@ -48,6 +50,7 @@ class MinecraftHudTest {
             return scope -> {
                 frames = scope.state(0);
                 scope.onDispose(() -> disposed++);
+                scope.onDispose(onDispose);
                 return Ui.text(frames, n -> name + n);
             };
         }
@@ -111,6 +114,29 @@ class MinecraftHudTest {
             assertEquals(List.of("a1", "b1"), painted);
         }
         assertFalse(MinecraftHud.hasLayers());
+    }
+
+    @Test
+    void resetDisposesEveryLayerBeforeRethrowingTheFirstFailure() {
+        var first = new IllegalStateException("first");
+        var second = new AssertionError("second");
+        try (var a = new Counter("a"); var b = new Counter("b"); var c = new Counter("c")) {
+            a.onDispose = () -> { throw first; };
+            b.onDispose = () -> { throw second; };
+            a.register();
+            b.register();
+            c.register();
+            frame(100);
+
+            assertSame(first, assertThrows(IllegalStateException.class, MinecraftHud::reset));
+            assertEquals(List.of(second), List.of(first.getSuppressed()));
+            assertEquals(1, a.disposed);
+            assertEquals(1, b.disposed);
+            assertEquals(1, c.disposed);
+            a.onDispose = b.onDispose = () -> { };
+            frame(100);
+            assertEquals(List.of("a1", "b1", "c1"), painted);
+        }
     }
 
     @Test

@@ -19,3 +19,4 @@ Version numbers use the [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0
 - Added `MinecraftHud` for in-game overlays and a waypoint HUD linked to the Fabric example's settings.
 - Added `WorldHud` and `ScreenPoint` for world markers with frustum clipping and distance scaling.
 - Added `EntityHud` for markers that follow entities, with block occlusion checks and a mob health bar example.
+- Added optional screen-space tilt for world and entity markers, demonstrated by the mob health bars.

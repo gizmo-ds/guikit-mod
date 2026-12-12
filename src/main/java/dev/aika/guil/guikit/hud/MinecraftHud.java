@@ -41,6 +41,8 @@ public abstract class MinecraftHud implements AutoCloseable {
     /** Refresh bound state after mounting or resizing, before painting each visible frame. */
     protected void update() { }
 
+    void updateFrame(PaintCanvas canvas) { update(); }
+
     /** The mounted tree, or null before the first visible frame and after disposal. */
     protected final UiRuntime runtime() {
         return runtime;
@@ -100,7 +102,7 @@ public abstract class MinecraftHud implements AutoCloseable {
             var viewport = runtime.viewport();
             if (viewport.width() != width || viewport.height() != height) runtime.resize(width, height);
         }
-        update();
+        updateFrame(canvas);
         if (runtime != null) runtime.render(canvas);
     }
 }

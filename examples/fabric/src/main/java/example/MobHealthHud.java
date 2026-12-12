@@ -15,6 +15,11 @@ final class MobHealthHud extends EntityHud<Mob> {
     }
 
     @Override
+    protected Billboard billboard() {
+        return Billboard.CAMERA;
+    }
+
+    @Override
     protected Marker createMarker(Mob mob, UiScope scope) {
         var name = MinecraftWidgets.text(mob.getName()).wrap(true).align(TextHorizontalAlign.CENTER)
             .style(s -> s.maxWidth(88).maxHeight(18).clip().alignSelf(Align.STRETCH)

@@ -18,11 +18,12 @@ final class EntityMarkers<T> {
         this.factory = factory;
     }
 
-    void show(T entity, ScreenPoint point, double scale) {
+    UiNode show(T entity, ScreenPoint point, double scale) {
         Entry entry = entries.computeIfAbsent(entity, Entry::new);
         entry.point = point;
         entry.scale = scale;
         entry.update.run();
+        return entry.anchor;
     }
 
     void finishFrame(UiRuntime runtime) {

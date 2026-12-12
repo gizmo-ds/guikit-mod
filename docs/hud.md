@@ -75,6 +75,16 @@ if (point == null || point.distance() > 128) {
 
 Use one absolutely positioned child of the full-screen root per marker. Update its content before calling `place` on every visible frame. Placement sets the node's base visual, so apply custom animations to its children. Markers draw over terrain, including through walls. On 26.x the camera includes view bobbing and hurt tilt but excludes portal and nausea distortion.
 
+### Marker tilt
+
+Override `billboard()` in a `WorldHud` or `EntityHud` to tilt the entire marker as you turn. Only positioned markers tilt. Other nodes, such as a fixed status panel, stay flat.
+
+- `Billboard.SCREEN` keeps the default flat appearance.
+- `Billboard.CAMERA` narrows and tilts markers towards the sides of the view and reduces their height near the top and bottom.
+- `Billboard.CYLINDRICAL` uses only horizontal position and preserves height.
+
+Both tilt modes use a screen-space affine approximation. Opposite edges stay parallel and the bottom center stays anchored. Layout and `visibleBounds()` retain their untilted coordinates. Minecraft clips to the enclosing rectangle, so tightly clipped content can extend slightly beyond a slanted edge.
+
 ## Entity markers
 
 Extend `EntityHud` to follow a type of entity. This example gives each nearby mob its own health bar. Register it once with `new HealthBars().register()` in your client initializer.
@@ -88,6 +98,11 @@ import net.minecraft.world.entity.Mob;
 final class HealthBars extends EntityHud<Mob> {
     HealthBars() {
         super(Mob.class, 24);
+    }
+
+    @Override
+    protected Billboard billboard() {
+        return Billboard.CAMERA;
     }
 
     @Override

@@ -1,6 +1,7 @@
 package dev.aika.guil.guikit.internal;
 
 import dev.aika.guil.ui.PaintCanvas;
+import dev.aika.guil.ui.UiNode;
 import net.minecraft.client.gui.Font;
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -11,6 +12,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.IdentityHashMap;
 import java.util.Objects;
 
 /** Draws GUIL in logical screen pixels. Custom painters can unwrap the native graphics object. */
@@ -23,6 +25,8 @@ public final class MinecraftCanvas implements PaintCanvas {
     private final Font font;
     private final Deque<Double> opacityStack = new ArrayDeque<>();
     private double opacity = 1.0;
+    private IdentityHashMap<UiNode, MarkerTilt> markers;
+    private MarkerTilt tilt;
 
     //? if >=26.1 {
     public MinecraftCanvas(GuiGraphicsExtractor graphics, Font font) {
@@ -41,6 +45,52 @@ public final class MinecraftCanvas implements PaintCanvas {
     @Override
     public boolean supportsTransforms() {
         return true;
+    }
+
+    /** The HUD canvas lives for one frame. Only explicitly placed markers get a transform. */
+    public void mark(UiNode node, MarkerTilt transform) {
+        if (markers == null) markers = new IdentityHashMap<>();
+        markers.put(node, transform);
+    }
+
+    @Override
+    public boolean interceptsSubtree(UiNode node) {
+        return markers != null && tilt == null && markers.containsKey(node);
+    }
+
+    @Override
+    public void paintSubtree(UiNode node, Runnable paint) {
+        MarkerTilt transform = markers == null ? null : markers.get(node);
+        withTilt(transform, paint);
+    }
+
+    private void withTilt(MarkerTilt transform, Runnable paint) {
+        if (transform == null) {
+            paint.run();
+            return;
+        }
+        tilt = transform;
+        // Apply this before GUIL's local translation and scale, in logical viewport pixels.
+        //? if >=1.21.6 {
+        graphics.pose().pushMatrix();
+        graphics.pose().mul(new org.joml.Matrix3x2f((float) tilt.width(), (float) tilt.slope(),
+            0, (float) tilt.height(), (float) tilt.dx(), (float) tilt.dy()));
+        //?} else {
+        /*graphics.pose().pushPose();
+        graphics.pose().last().pose().mul(new org.joml.Matrix4f()
+            .m00((float) tilt.width()).m01((float) tilt.slope()).m11((float) tilt.height())
+            .m30((float) tilt.dx()).m31((float) tilt.dy()));
+        *///?}
+        try {
+            paint.run();
+        } finally {
+            //? if >=1.21.6 {
+            graphics.pose().popMatrix();
+            //?} else {
+            //graphics.pose().popPose();
+            //?}
+            tilt = null;
+        }
     }
 
     @Override
@@ -86,7 +136,12 @@ public final class MinecraftCanvas implements PaintCanvas {
         /*graphics.pose().pushPose();
         graphics.pose().setIdentity();
         *///?}
-        graphics.enableScissor(left, top, right, bottom);
+        if (tilt == null) {
+            graphics.enableScissor(left, top, right, bottom);
+        } else {
+            var clip = tilt.clip(left, top, right, bottom);
+            graphics.enableScissor(clip.left(), clip.top(), clip.right(), clip.bottom());
+        }
         //? if >=1.21.6 {
         graphics.pose().popMatrix();
         //?} else if >=1.21.2 {

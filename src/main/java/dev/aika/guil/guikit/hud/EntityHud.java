@@ -73,8 +73,9 @@ public abstract class EntityHud<T extends Entity> extends WorldHud {
                 if (camera.distanceToSqr(anchor) > range * range) continue;
                 var point = project(anchor);
                 if (point == null || !showThroughWalls(entity) && occluded(entity, camera, feet)) continue;
-                markers.show(entity, point, scale(entity, point));
+                var marker = markers.show(entity, point, scale(entity, point));
                 if (markers == null) return; // A marker callback closed the layer.
+                orient(marker, point);
             }
         }
         markers.finishFrame(runtime());

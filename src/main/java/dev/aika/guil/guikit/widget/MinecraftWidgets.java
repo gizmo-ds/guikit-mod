@@ -64,6 +64,16 @@ public final class MinecraftWidgets {
         return PlayerTextures.face(PlayerTextures.of(uuid), size);
     }
 
+    /** Creates an orthographic head. Add {@link PlayerHead#node()} to the layout. */
+    public static PlayerHead playerHead(AbstractClientPlayer player, int size) {
+        return PlayerTextures.head(PlayerTextures.of(player), size);
+    }
+
+    /** Creates an orthographic head using the same skin lookup as {@link #playerFace(UUID, int)}. */
+    public static PlayerHead playerHead(UUID uuid, int size) {
+        return PlayerTextures.head(PlayerTextures.of(uuid), size);
+    }
+
     /** Draws an ordinary texture region, scaled to the given size. */
     //? if >=1.21.11 {
     public static CustomNode texture(Identifier texture, int width, int height,

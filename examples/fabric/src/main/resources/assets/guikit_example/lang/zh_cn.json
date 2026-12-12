@@ -1,5 +1,6 @@
 {
     "guikit_example.title": "航点设置",
+    "guikit_example.rotate_head": "拖动旋转头像",
     "guikit_example.name": "航点名称",
     "guikit_example.hint": "输入名称",
     "guikit_example.visible": "显示航点",

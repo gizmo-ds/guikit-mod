@@ -1,5 +1,6 @@
 {
     "guikit_example.title": "Waypoint settings",
+    "guikit_example.rotate_head": "Drag to rotate",
     "guikit_example.name": "Waypoint name",
     "guikit_example.hint": "Enter a name",
     "guikit_example.visible": "Show waypoint",

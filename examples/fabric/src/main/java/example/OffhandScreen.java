@@ -1,5 +1,6 @@
 package example;
 
+import dev.aika.guil.Align;
 import dev.aika.guil.guikit.screen.MinecraftContainerScreen;
 import dev.aika.guil.guikit.widget.MinecraftWidgets;
 import dev.aika.guil.ui.Element;
@@ -7,19 +8,21 @@ import dev.aika.guil.ui.Ui;
 import dev.aika.guil.ui.UiNode;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
 
 /** Move the player's existing offhand slot into a side panel when there is room. */
 final class OffhandScreen extends MinecraftContainerScreen<InventoryMenu> {
     private static final int PANEL_WIDTH = 72;
+    private final AbstractClientPlayer player;
     private UiNode background;
     private UiNode panel;
     private UiNode anchor;
 
-    OffhandScreen(Player player) {
+    OffhandScreen(AbstractClientPlayer player) {
         super(player.inventoryMenu, player.getInventory(), Component.translatable("container.crafting"));
+        this.player = player;
     }
 
     @Override
@@ -28,7 +31,9 @@ final class OffhandScreen extends MinecraftContainerScreen<InventoryMenu> {
             background = MinecraftWidgets.texture(INVENTORY_LOCATION, imageWidth, imageHeight, 0, 0, 256, 256);
             anchor = MinecraftWidgets.texture(INVENTORY_LOCATION, 18, 18, 76, 61, 256, 256);
             var label = MinecraftWidgets.text(Component.translatable("guikit_example.offhand"));
-            panel = Ui.column(label, anchor).panelBackground(true)
+            var header = Ui.row(MinecraftWidgets.playerFace(player, 8), label)
+                .style(s -> s.alignItems(Align.CENTER).gap(4));
+            panel = Ui.column(header, anchor).panelBackground(true)
                 .style(s -> s.absolute().width(PANEL_WIDTH).padding(8).gap(6).center());
             return Ui.column(background, panel).style(s -> s.fill());
         };

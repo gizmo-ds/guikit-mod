@@ -4,7 +4,7 @@ GUIKit is a client-side Minecraft mod for building screens and HUDs with [GUIL](
 
 Extend `MinecraftScreen` to build a screen, or embed `MinecraftUi` in an existing one. For inventories, [MinecraftContainerScreen](docs/containers.md) binds vanilla slots to GUIL nodes and exposes side panels to recipe viewer plugins.
 
-Screens use `VanillaTheme` by default. Return `TerminalTheme.INSTANCE` from `theme()` for light panels, recessed inputs and blue highlights. The terminal theme uses drawing primitives and needs no extra textures or mods.
+Screens use `VanillaTheme` by default. Return `TerminalTheme.INSTANCE` for light terminal panels or `TerminalTheme.DARK` for the dark variant. Both terminal themes use drawing primitives and need no extra textures or mods.
 
 Use `dev.aika.guil.guikit.screen.PointerCursor` to customize native screen cursors. `PointerCursor.set(node, PointerCursor.HAND, PointerCursor.MOVE)` shows a hand on hover and a four-way arrow during `onDrag`, even outside the node. Use `PointerCursor.set(node, shape)` for one shape or `PointerCursor.clear(node)` to restore automatic detection. Older clients use a hand for movement.
 

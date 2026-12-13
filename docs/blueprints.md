@@ -35,7 +35,7 @@ Drag a title to move a node, drag empty space to pan and scroll to zoom. Drag be
 
 The theme applies to one editor. It draws the stone background, beveled cards, sockets and outlined right-angle wires. Use `VanillaGraphTheme.create().toBuilder()` to override individual styles. A painter supplied by a `PortType` takes precedence over the theme's socket painter. Embedded controls use the screen's `UiTheme`.
 
-For light cards on a dark grid, pass `TerminalGraphTheme.create()` to the editor builder and return `TerminalTheme.INSTANCE` from the screen's `theme()` method. Both classes live in `dev.aika.guil.guikit.theme`. The grid follows the canvas as you pan and zoom. A filled socket indicates a connection.
+For light cards on a dark grid, pass `TerminalGraphTheme.create()` to the editor builder and return `TerminalTheme.INSTANCE` from the screen's `theme()` method; pair `TerminalGraphTheme.dark()` with `TerminalTheme.DARK` for dark cards on a deeper grid. Both classes live in `dev.aika.guil.guikit.theme`. The grid follows the canvas as you pan and zoom. A filled socket indicates a connection.
 
 Give embedded editors a definite viewport. In a column with a toolbar, mount the editor with `editor.mount(scope).style(s -> s.grow(1).flexBasis(0))` inside a parent with a fixed or filled height.
 

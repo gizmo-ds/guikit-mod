@@ -9,6 +9,7 @@ import dev.aika.guil.ui.Element;
 import dev.aika.guil.ui.Ui;
 import dev.aika.guil.ui.UiNode;
 import dev.aika.guil.ui.UiState;
+import dev.aika.guil.ui.UiTheme;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -30,6 +31,11 @@ final class WaypointScreen extends MinecraftScreen {
     WaypointScreen(Screen parent) {
         super(Component.translatable("guikit_example.title"));
         this.parent = parent;
+    }
+
+    @Override
+    protected UiTheme theme() {
+        return ControlsScreen.selectedTheme();
     }
 
     @Override
@@ -61,8 +67,8 @@ final class WaypointScreen extends MinecraftScreen {
                     onClose();
                 });
             var cancel = Ui.button(new MinecraftText(font, CommonComponents.GUI_CANCEL)).onClick(this::onClose);
-            var actions = Ui.row(done, cancel).style(s -> s.gap(6));
-            for (var button : actions.children()) button.style(s -> s.height(20).flexGrow(1).flexBasis(0));
+            var actions = Ui.row(done, cancel).style(s -> s.gap(4));
+            for (var button : actions.children()) button.style(s -> s.height(20).padding(0, 4).flexGrow(1));
             var panel = Ui.column(inputs, actions).panelBackground(true)
                 .style(s -> s.width(232).padding(12).gap(10));
             var player = minecraft.player;
@@ -83,8 +89,8 @@ final class WaypointScreen extends MinecraftScreen {
             ? MinecraftWidgets.playerHead(minecraft.getUser().getProfileId(), size)
             : MinecraftWidgets.playerHead(player, size);
         return head.yaw(30).pitch(15).draggable(true).node()
-            .style(s -> s.backgroundColor(0x60000000).border(1).borderColor(0x705F7185))
-            .visualWhen(UiState.HOVERED, v -> v.backgroundColor(0x906080A0))
+            .style(s -> s.backgroundColor(0xFF1E1E1E).border(1).borderColor(0xFF373737))
+            .visualWhen(UiState.HOVERED, v -> v.backgroundColor(0xFF2B3442))
             .hostTooltip(MinecraftWidgets.tooltip(Component.translatable("guikit_example.rotate_head")));
     }
 

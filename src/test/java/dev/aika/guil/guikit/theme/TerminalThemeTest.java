@@ -187,7 +187,7 @@ class TerminalThemeTest {
             assertSame(field, ui.focused());
             assertTrue(labels.containsAll(List.of("draft", "notes")));
             var b = bar.bounds();
-            assertTrue(fills.contains(new Fill(new UiRect(b.left(), b.top(), b.left() + 40, b.bottom()), 0xFF63D471)));
+            assertTrue(fills.contains(new Fill(new UiRect(b.left() + 2, b.top() + 2, b.left() + 41, b.bottom() - 2), 0xFF63D471)));
             assertTrue(fills.stream().anyMatch(f -> f.color() == TerminalTheme.INSTANCE.focusOutlineColor()));
         }
     }
@@ -209,6 +209,112 @@ class TerminalThemeTest {
             button.disabled(true);
             ui.render(canvas, 40, 10);
             assertTrue(fills.contains(new Fill(face, theme.buttonDisabledBackground())));
+        }
+    }
+
+    @Test
+    void darkThemePaintsDarkControlsSlotsAndProgressFrame() {
+        var dark = TerminalTheme.DARK;
+        var p = TerminalDraw.DARK_PALETTE;
+        assertEquals(TerminalTheme.DARK_ERROR_COLOR, dark.invalidBorderColor());
+        assertEquals(p.text(), dark.textColor());
+
+        TerminalTheme.paintSlot(canvas, 7, 83, dark);
+        assertTrue(fills.contains(new Fill(new UiRect(8, 84, 24, 100), p.well())));
+        checkCoverage(new UiRect(7, 83, 25, 101));
+        fills.clear();
+
+        TerminalTheme.paintProgressFrame(canvas, new UiRect(4, 7, 198, 21), dark);
+        assertTrue(fills.contains(new Fill(new UiRect(5, 8, 197, 9), p.border())));
+        assertTrue(fills.stream().noneMatch(f -> !f.rect().intersect(new UiRect(6, 9, 196, 19)).isEmpty()));
+        fills.clear();
+
+        var button = Ui.button("OK").style(s -> s.size(80, 20));
+        var field = Ui.textField().text("hi").style(s -> s.size(80, 20));
+        try (var ui = new UiRuntime(scope -> Ui.column(button, field), () -> text -> new Size(12, 9), 80, 50)) {
+            ui.theme(dark);
+            assertTrue(ui.keyDown(UiKey.TAB));
+            ui.render(canvas, 40, 10);
+            assertTrue(fills.contains(new Fill(new UiRect(2, 2, 78, 18), p.buttonHover())));
+            assertTrue(fills.contains(new Fill(new UiRect(2, 22, 78, 38), p.paper())));
+            assertTrue(fills.stream().anyMatch(f -> f.color() == p.focus()));
+        }
+    }
+
+    @Test
+    void tabPageOpensTopBorderBeneathSelectedTabInLightAndDarkThemes() {
+        for (var theme : List.of(TerminalTheme.INSTANCE, TerminalTheme.DARK)) {
+            var p = theme == TerminalTheme.DARK ? TerminalDraw.DARK_PALETTE : TerminalDraw.LIGHT_PALETTE;
+            var pageA = Ui.column(
+                Ui.custom(TerminalTheme::paintTabPage).style(s -> s.absolute().inset(0)).inputEnabled(false),
+                Ui.text("A")
+            ).style(s -> s.relative().height(30));
+            var pageB = Ui.column(
+                Ui.custom(TerminalTheme::paintTabPage).style(s -> s.absolute().inset(0)).inputEnabled(false),
+                Ui.text("B")
+            ).style(s -> s.relative().height(30));
+            var tabs = Ui.tabs(new Tabs.Tab("Progress", pageA), new Tabs.Tab("Waypoints", pageB));
+            var headers = tabs.children().get(0).children();
+            try (var ui = new UiRuntime(scope -> Ui.column(tabs).style(s -> s.fill()),
+                    () -> text -> new Size(6 * text.length(), 9), 200, 70)) {
+                ui.theme(theme);
+                for (int selected = 0; selected < 2; selected++) {
+                    tabs.selectedIndex(selected);
+                    fills.clear();
+                    ui.render(canvas);
+                    var active = headers.get(selected).bounds();
+                    var page = (selected == 0 ? pageA : pageB).bounds();
+                    // Seamless paper opening right below the active tab, solid border outside it.
+                    assertTrue(fills.contains(new Fill(new UiRect(active.left() + 1, page.top(), active.right() - 1, page.top() + 1), p.paper())));
+                    assertTrue(fills.contains(new Fill(new UiRect(active.right() - 1, page.top(), page.right(), page.top() + 1), p.border())));
+                    // Every pixel in the page frame must be painted exactly once.
+                    var pageFills = fills.stream().filter(f -> !f.rect().intersect(page).isEmpty()).toList();
+                    for (int y = page.top(); y < page.bottom(); y++) {
+                        for (int x = page.left(); x < page.right(); x++) {
+                            int count = 0;
+                            for (var f : pageFills) if (f.rect().contains(x, y)) count++;
+                            assertEquals(1, count, "page pixel (" + x + "," + y + ") painted " + count + " times");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void listRowAdaptsToLightAndDarkTerminalThemes() {
+        var bounds = new UiRect(0, 0, 80, 18);
+        var node = Ui.button("Row");
+        for (var theme : List.of(TerminalTheme.INSTANCE, TerminalTheme.DARK)) {
+            boolean dark = theme == TerminalTheme.DARK;
+            fills.clear();
+            TerminalTheme.paintListRow(new dev.aika.guil.ui.PaintContext(canvas, node, bounds, bounds,
+                false, true, false, false, 0, 0, theme.textColor(), false, 0L, theme, 1.0, true), 1, true);
+            assertTrue(fills.contains(new Fill(new UiRect(1, 1, 3, 17), theme.focusOutlineColor())));
+            assertTrue(fills.contains(new Fill(new UiRect(3, 1, 79, 17), dark ? 0xFF2E4769 : 0xFFBADCF9)));
+            checkCoverage(bounds);
+        }
+    }
+
+    @Test
+    void progressBarPaintsFrameTicksReadoutAndThinSolidFallback() {
+        for (var theme : List.of(TerminalTheme.INSTANCE, TerminalTheme.DARK)) {
+            var p = theme == TerminalTheme.DARK ? TerminalDraw.DARK_PALETTE : TerminalDraw.LIGHT_PALETTE;
+            fills.clear();
+            TerminalTheme.paintReadout(canvas, new UiRect(0, 0, 34, 14), theme);
+            assertTrue(fills.contains(new Fill(new UiRect(2, 2, 32, 12), p.track())));
+            checkCoverage(new UiRect(0, 0, 34, 14));
+
+            fills.clear();
+            var meter = Ui.progressBar().value(0.5).style(s -> s.size(100, 14));
+            var thin = Ui.progressBar().value(0.5).style(s -> s.size(100, 4));
+            try (var ui = new UiRuntime(scope -> Ui.column(meter, thin), () -> text -> new Size(6, 9), 100, 20)) {
+                ui.theme(theme);
+                ui.render(canvas);
+                assertTrue(fills.contains(new Fill(new UiRect(2, 2, 50, 12), p.accent())));
+                assertTrue(fills.stream().anyMatch(f -> f.color() == p.progressTick()));
+                assertTrue(fills.contains(new Fill(new UiRect(0, 14, 50, 18), p.accent())));
+            }
         }
     }
 }

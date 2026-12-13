@@ -105,4 +105,21 @@ class TerminalGraphThemeTest {
         return fills.stream().filter(f -> f.color() == TerminalDraw.DARK
             && f.bounds().width() == 4 && f.bounds().height() == 4).count();
     }
+
+    @Test
+    void darkGraphThemePaintsDeepGridAndDarkNodeCards() {
+        var darkTheme = TerminalGraphTheme.dark();
+        var graph = new Graph();
+        var port = new NodeType.PortType("value", 0xFFE56952);
+        graph.add(NodeType.builder("Source").output("out", port).build(), 8, 8);
+        var editor = GraphEditor.builder(graph).theme(darkTheme).build();
+        try (var ui = new UiRuntime(editor, () -> text -> new Size(6 * text.length(), 9), 260, 140)) {
+            ui.theme(TerminalTheme.DARK);
+            ui.render(canvas);
+            assertEquals(new Fill(new UiRect(0, 0, 260, 140), 0xFF181A26), fills.get(0));
+            assertTrue(fills.stream().anyMatch(f -> f.color() == TerminalDraw.DARK_PALETTE.face()));
+            assertTrue(fills.stream().anyMatch(f -> f.color() == TerminalDraw.DARK_PALETTE.track()
+                && f.bounds().width() == 4 && f.bounds().height() == 4));
+        }
+    }
 }

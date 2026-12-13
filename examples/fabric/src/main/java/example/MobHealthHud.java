@@ -3,6 +3,7 @@ package example;
 import dev.aika.guil.Align;
 import dev.aika.guil.guikit.hud.EntityHud;
 import dev.aika.guil.guikit.render.RenderQuality;
+import dev.aika.guil.guikit.theme.VanillaTheme;
 import dev.aika.guil.guikit.widget.MinecraftWidgets;
 import dev.aika.guil.ui.TextHorizontalAlign;
 import dev.aika.guil.ui.Ui;
@@ -41,6 +42,7 @@ final class MobHealthHud extends EntityHud<Mob> {
                 .textColor(0xFFFFFFFF).textShadow(true));
         var health = Ui.progressBar().fillColor(0xFF63D471)
             .style(s -> s.minWidth(0).width(58).height(4).alignSelf(Align.STRETCH));
+        health.theme(VanillaTheme.SOLID_BARS);
         var effects = scope.state(List.<Holder<MobEffect>>of());
         var icons = Ui.row().style(s -> s.gap(1).alignSelf(Align.CENTER))
             .visible(scope.derived(effects, list -> !list.isEmpty()))

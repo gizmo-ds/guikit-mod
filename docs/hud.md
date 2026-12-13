@@ -94,6 +94,7 @@ Extend `EntityHud` to follow a type of entity. This example gives each nearby mo
 ```java
 import dev.aika.guil.guikit.hud.EntityHud;
 import dev.aika.guil.guikit.render.RenderQuality;
+import dev.aika.guil.guikit.theme.VanillaTheme;
 import dev.aika.guil.ui.Ui;
 import dev.aika.guil.ui.UiScope;
 import net.minecraft.world.entity.Mob;
@@ -116,10 +117,13 @@ final class HealthBars extends EntityHud<Mob> {
     @Override
     protected Marker createMarker(Mob mob, UiScope scope) {
         var bar = Ui.progressBar().fillColor(0xFF63D471);
+        bar.theme(VanillaTheme.SOLID_BARS);
         return new Marker(bar, () -> bar.value(mob.getHealth() / mob.getMaxHealth()));
     }
 }
 ```
+
+The default theme draws the resource pack's experience bar. Set `bar.theme(VanillaTheme.SOLID_BARS)` to use `fillColor` instead.
 
 The range is measured in blocks from the camera to the marker. GUIKit interpolates movement at the entity's render time and anchors the marker's bottom center 0.25 blocks above the bounding box. Override `offset(entity)` to change the gap or `scale(entity, point)` to change the default distance scaling (full size through 12 blocks, minimum 65%).
 

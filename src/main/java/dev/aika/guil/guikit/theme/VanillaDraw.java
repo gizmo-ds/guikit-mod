@@ -64,6 +64,28 @@ final class VanillaDraw {
         }
     }
 
+    /** Paint a flat list row with zebra striping, hover/selection tint, accent bar and focus ring. */
+    static void listRow(PaintContext ctx, int index, boolean selected,
+                        int selectedBg, int hoverBg, int zebraBg, int accent) {
+        var b = ctx.bounds();
+        if (b.isEmpty()) return;
+        var c = ctx.canvas();
+        boolean focused = ctx.focusVisible();
+        int tint = selected ? selectedBg
+            : ctx.hovered() || focused ? hoverBg
+            : (index & 1) == 1 ? zebraBg : 0;
+        if (focused) outline(c, b, ctx.theme().focusOutlineColor());
+        var inner = focused ? inset(b, 1) : b;
+        if (inner.isEmpty()) return;
+        int barWidth = selected ? Math.min(focused ? 2 : 3, inner.width()) : 0;
+        if (barWidth > 0) {
+            c.fillRect(inner.left(), inner.top(), inner.left() + barWidth, inner.bottom(), accent);
+        }
+        if (tint != 0 && inner.left() + barWidth < inner.right()) {
+            c.fillRect(inner.left() + barWidth, inner.top(), inner.right(), inner.bottom(), tint);
+        }
+    }
+
     /** Alternating 1px dotted inner focus ring with checkerboard parity so corners stay crisp. */
     static void dottedOutline(PaintCanvas c, UiRect r, int color) {
         if (r.width() < 3 || r.height() < 3) return;

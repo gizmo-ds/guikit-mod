@@ -89,6 +89,12 @@ class VanillaThemeTest {
         VanillaTheme.paintSlot(canvas, 7, 83);
         assertTrue(fills.contains(new Fill(new UiRect(8, 84, 24, 100), VanillaDraw.WELL)));
         checkFullCoverage(new UiRect(7, 83, 25, 101));
+        fills.clear();
+
+        var readout = new UiRect(2, 4, 36, 18);
+        VanillaTheme.paintReadout(canvas, readout);
+        assertTrue(fills.contains(new Fill(new UiRect(3, 5, 35, 17), VanillaDraw.INPUT)));
+        checkFullCoverage(readout);
     }
 
     @Test
@@ -367,6 +373,27 @@ class VanillaThemeTest {
             assertTrue(fills.stream().anyMatch(f -> f.color() == VanillaDraw.XP_MID));
             assertTrue(fills.stream().anyMatch(f -> f.color() == VanillaDraw.TEXT));
         }
+    }
+
+    @Test
+    void listRowPaintsZebraHoverSelectionAndDisjointFocusRing() {
+        var theme = VanillaTheme.INSTANCE;
+        var bounds = new UiRect(0, 0, 80, 18);
+        var node = Ui.button("Row");
+        // Even unselected row stays transparent; odd row gets zebra fill.
+        VanillaTheme.paintListRow(new PaintContext(canvas, node, bounds, bounds, false, false, false, false,
+            0, 0, theme.textColor(), false, 0L, theme, 1.0, false), 2, false);
+        assertTrue(fills.isEmpty());
+        VanillaTheme.paintListRow(new PaintContext(canvas, node, bounds, bounds, false, false, false, false,
+            0, 0, theme.textColor(), false, 0L, theme, 1.0, false), 1, false);
+        assertEquals(List.of(new Fill(bounds, 0xFFC4C4C4)), fills);
+        fills.clear();
+        // Selected + keyboard focused row paints focus ring, accent bar and tint with every pixel covered once.
+        VanillaTheme.paintListRow(new PaintContext(canvas, node, bounds, bounds, false, true, false, false,
+            0, 0, theme.textColor(), false, 0L, theme, 1.0, true), 2, true);
+        assertTrue(fills.contains(new Fill(new UiRect(1, 1, 3, 17), VanillaDraw.XP_MID)));
+        assertTrue(fills.contains(new Fill(new UiRect(3, 1, 79, 17), 0xFFD4E6CC)));
+        checkFullCoverage(bounds);
     }
 
     private void checkFullCoverage(UiRect bounds) {

@@ -83,6 +83,21 @@ public final class VanillaTheme {
         well(canvas, bounds, 0xFFB8B8B8);
     }
 
+    /** Paint a recessed dark readout box matching a vanilla progress meter. */
+    public static void paintReadout(PaintCanvas canvas, UiRect bounds) {
+        well(canvas, bounds, INPUT);
+    }
+
+    /** Paint a recessed tab page container matching {@link #INSTANCE}. */
+    public static void paintTabPage(PaintContext ctx) {
+        paintWell(ctx.canvas(), ctx.bounds());
+    }
+
+    /** Paint a selectable list row with zebra striping, hover tint and a green selection marker. */
+    public static void paintListRow(PaintContext ctx, int index, boolean selected) {
+        listRow(ctx, index, selected, 0xFFD4E6CC, HOVER, 0xFFC4C4C4, XP_MID);
+    }
+
     private static void paintDropdownButton(PaintContext ctx) {
         paintButtonSurface(ctx);
         dropdownFocus(ctx, TEXT);

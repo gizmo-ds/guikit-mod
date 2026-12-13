@@ -76,19 +76,25 @@ final class ControlsScreen extends MinecraftScreen {
         };
     }
 
+    private static boolean isTerminal(UiTheme theme) {
+        return theme == TerminalTheme.INSTANCE || theme == TerminalTheme.DARK;
+    }
+
     private UiNode header() {
-        var themes = List.of(VanillaTheme.INSTANCE, TerminalTheme.INSTANCE);
-        var picker = Ui.cycleButtonContent(themes, theme -> new MinecraftText(font,
-                text(theme == TerminalTheme.INSTANCE ? "theme.terminal" : "theme.vanilla")))
+        var themes = List.of(VanillaTheme.INSTANCE, TerminalTheme.INSTANCE, TerminalTheme.DARK);
+        var picker = Ui.cycleButtonContent(themes, theme -> new MinecraftText(font, text(
+                theme == TerminalTheme.DARK ? "theme.terminal_dark"
+                    : theme == TerminalTheme.INSTANCE ? "theme.terminal" : "theme.vanilla")))
             .selectedIndex(themes.indexOf(theme()))
             .onChange(theme -> {
                 selectedTheme = theme;
                 runtime().theme(theme);
             });
-        picker.button().style(s -> s.size(116, 20).padding(0, 4));
+        picker.button().style(s -> s.size(128, 20).padding(0, 4));
         var icon = Ui.custom(ctx -> {
             var b = ctx.bounds();
-            int knob = ctx.theme() == TerminalTheme.INSTANCE ? 0xFF649BCE : 0xFF5EA832;
+            int knob = ctx.theme() == TerminalTheme.DARK ? 0xFF7BC4FF
+                : ctx.theme() == TerminalTheme.INSTANCE ? 0xFF649BCE : 0xFF5EA832;
             for (int i = 0; i < 3; i++) {
                 int y = b.top() + 4 * i, x = b.left() + (i == 1 ? 8 : 3);
                 ctx.canvas().fillRect(b.left(), y + 1, b.right(), y + 2, ctx.textColor());
@@ -101,39 +107,20 @@ final class ControlsScreen extends MinecraftScreen {
     }
 
     private static UiNode meter(State<Double> value) {
-        var bar = Ui.progressBar(0, 100, value).style(s -> s.height(14));
-        var ticks = Ui.custom(ctx -> {
-            if (ctx.theme() != TerminalTheme.INSTANCE) return;
-            var b = ctx.bounds();
-            for (int i = 1; i < 16; i++) {
-                int x = b.left() + b.width() * i / 16;
-                ctx.canvas().fillRect(x, b.top(), x + 1, b.bottom(), 0x80657899);
-            }
+        var bar = Ui.progressBar(0, 100, value).style(s -> s.height(14).flexGrow(1));
+        var readoutBg = Ui.custom(ctx -> {
+            if (isTerminal(ctx.theme())) TerminalTheme.paintReadout(ctx.canvas(), ctx.bounds(), ctx.theme());
+            else VanillaTheme.paintReadout(ctx.canvas(), ctx.bounds());
         }).style(s -> s.absolute().inset(0)).inputEnabled(false);
-        var track = Ui.column(bar, ticks).style(s -> s.relative().flexGrow(1));
-        var percentBg = Ui.custom(ctx -> {
-            var b = ctx.bounds();
-            if (ctx.theme() == TerminalTheme.INSTANCE) {
-                ctx.canvas().fillRect(b.left(), b.top(), b.right(), b.bottom(), 0xFF303247);
-            } else {
-                VanillaTheme.paintWell(ctx.canvas(), b);
-                if (b.width() > 2 && b.height() > 2) {
-                    ctx.canvas().fillRect(b.left() + 1, b.top() + 1, b.right() - 1, b.bottom() - 1, 0xFF1E1E1E);
-                }
-            }
-        }).style(s -> s.absolute().inset(0)).inputEnabled(false);
-        var percent = Ui.column(percentBg, Ui.text(value, v -> Math.round(v) + "%"))
+        var percent = Ui.column(readoutBg, Ui.text(value, v -> Math.round(v) + "%"))
             .style(s -> s.relative().size(34, 14).center().textColor(0xFFFFFFFF).textShadow(false));
-        var frame = Ui.custom(ctx -> {
-            if (ctx.theme() == TerminalTheme.INSTANCE) TerminalTheme.paintProgressFrame(ctx.canvas(), ctx.bounds());
-        }).style(s -> s.absolute().inset(0)).inputEnabled(false);
-        return Ui.row(track, percent, frame).style(s -> s.relative()).hostTooltip(MinecraftWidgets.tooltip(text("hint")));
+        return Ui.row(bar, percent).hostTooltip(MinecraftWidgets.tooltip(text("hint")));
     }
 
     private static void paintTabIcon(PaintContext ctx, int index) {
         var b = ctx.bounds();
         boolean selected = ((Tabs) ctx.node()).selectedIndex() == index;
-        int color = selected && !ctx.disabled() ? 0xFF3F6599 : 0xFF68687F;
+        int color = selected && !ctx.disabled() ? ctx.theme().focusOutlineColor() : ctx.theme().disabledTextColor();
         int top = b.top() + (b.height() - 9) / 2;
         for (int i = 0; i < 3; i++) {
             if (index == 0) {
@@ -149,14 +136,8 @@ final class ControlsScreen extends MinecraftScreen {
 
     private static UiNode page(UiNode content) {
         var inset = Ui.custom(ctx -> {
-            var b = ctx.bounds();
-            if (ctx.theme() == TerminalTheme.INSTANCE) {
-                ctx.canvas().fillRect(b.left(), b.top(), b.right(), b.bottom(), 0xFF413F54);
-                ctx.canvas().fillRect(b.left() + 1, b.top(), b.right() - 1, b.top() + 1, 0xFFFFFFFF);
-                ctx.canvas().fillRect(b.left() + 1, b.top() + 1, b.right() - 1, b.bottom() - 1, 0xFFEDF0FA);
-            } else {
-                VanillaTheme.paintWell(ctx.canvas(), b);
-            }
+            if (isTerminal(ctx.theme())) TerminalTheme.paintTabPage(ctx);
+            else VanillaTheme.paintTabPage(ctx);
         }).style(s -> s.absolute().inset(0)).inputEnabled(false);
         return Ui.column(inset, content).style(s -> s.relative().padding(6));
     }
@@ -176,24 +157,19 @@ final class ControlsScreen extends MinecraftScreen {
     }
 
     private static void paintWaypoint(PaintContext ctx, int index, boolean selected) {
+        var theme = ctx.theme();
+        boolean dark = theme == TerminalTheme.DARK;
+        if (isTerminal(theme)) TerminalTheme.paintListRow(ctx, index, selected);
+        else VanillaTheme.paintListRow(ctx, index, selected);
         var b = ctx.bounds();
         var canvas = ctx.canvas();
-        boolean terminal = ctx.theme() == TerminalTheme.INSTANCE;
-        int accent = terminal ? 0xFF3F6599 : 0xFF5EA832;
-        int tint = selected ? (terminal ? 0xFFBADCF9 : 0xFFD4E6CC)
-            : ctx.hovered() || ctx.focusVisible() ? (terminal ? 0xFFE1EFFF : 0xFFE3E8F4)
-            : index % 2 == 1 ? (terminal ? 0xFFE4E5F2 : 0xFFC4C4C4) : 0;
-        int inset = ctx.focusVisible() ? 1 : 0;
-        if (ctx.focusVisible()) canvas.fillRect(b.left(), b.top(), b.right(), b.bottom(), ctx.theme().focusOutlineColor());
-        if (tint != 0) canvas.fillRect(b.left() + inset, b.top() + inset, b.right() - inset, b.bottom() - inset, tint);
-        if (selected) canvas.fillRect(b.left() + inset, b.top() + inset, b.left() + 3, b.bottom() - inset, accent);
         int x = b.left() + 7, y = b.top() + 4;
-        int pin = selected ? accent : (terminal ? 0xFF757994 : 0xFF666666);
+        int pin = selected ? (isTerminal(theme) ? theme.focusOutlineColor() : 0xFF5EA832) : theme.disabledTextColor();
         canvas.fillRect(x + 1, y, x + 7, y + 7, pin);
         canvas.fillRect(x, y + 1, x + 8, y + 6, pin);
         canvas.fillRect(x + 2, y + 7, x + 6, y + 8, pin);
         canvas.fillRect(x + 3, y + 8, x + 5, y + 10, pin);
-        canvas.fillRect(x + 2, y + 2, x + 6, y + 5, 0xFFFFFFFF);
+        canvas.fillRect(x + 2, y + 2, x + 6, y + 5, dark ? 0xFF151722 : 0xFFFFFFFF);
     }
 
     @Override

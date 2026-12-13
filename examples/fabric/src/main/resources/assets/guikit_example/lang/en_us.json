@@ -13,6 +13,7 @@
     "guikit_example.controls": "Showcase",
     "guikit_example.controls.theme.vanilla": "Theme: Vanilla",
     "guikit_example.controls.theme.terminal": "Theme: Terminal",
+    "guikit_example.controls.theme.terminal_dark": "Theme: Terminal Dark",
     "guikit_example.controls.progress": "Progress",
     "guikit_example.controls.value": "Value (0–100)",
     "guikit_example.controls.hint": "Drag the slider or enter a value.",

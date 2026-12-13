@@ -39,9 +39,9 @@ final class OffhandScreen extends MinecraftContainerScreen<InventoryMenu> {
     @Override
     protected Element createContent(int width, int height) {
         return scope -> {
-            if (theme() == TerminalTheme.INSTANCE) {
+            if (isTerminal()) {
                 background = Ui.custom(this::inventory).panelBackground(true).style(s -> s.size(imageWidth, imageHeight));
-                anchor = Ui.custom(ctx -> TerminalTheme.paintSlot(ctx.canvas(), ctx.bounds().left(), ctx.bounds().top()))
+                anchor = Ui.custom(ctx -> TerminalTheme.paintSlot(ctx.canvas(), ctx.bounds().left(), ctx.bounds().top(), theme()))
                     .style(s -> s.size(18, 18));
             } else {
                 background = MinecraftWidgets.texture(INVENTORY_LOCATION, imageWidth, imageHeight, 0, 0, 256, 256);
@@ -88,17 +88,22 @@ final class OffhandScreen extends MinecraftContainerScreen<InventoryMenu> {
         for (var slot : menu.slots) {
             // The side panel already paints its own slot, which may still have last frame's coordinates.
             if (slot.index == InventoryMenu.SHIELD_SLOT && panel.visible()) continue;
-            TerminalTheme.paintSlot(ctx.canvas(), x + slot.x - 1, y + slot.y - 1);
+            TerminalTheme.paintSlot(ctx.canvas(), x + slot.x - 1, y + slot.y - 1, theme());
         }
         ctx.canvas().drawText("→", x + 139, y + 32, ctx.theme().textColor());
     }
 
+    private boolean isTerminal() {
+        return theme() == TerminalTheme.INSTANCE || theme() == TerminalTheme.DARK;
+    }
+
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        graphics.text(font, title, 97, 6, 0xFF404040, false);
+        int labelColor = theme() == TerminalTheme.DARK ? theme().textColor() : 0xFF404040;
+        graphics.text(font, title, 97, 6, labelColor, false);
         if (panel.visible()) {
-            if (theme() != TerminalTheme.INSTANCE) graphics.fill(76, 61, 94, 79, 0xFFC6C6C6);
-            graphics.text(font, left ? "←" : "→", 81, 66, 0xFF404040, false);
+            if (!isTerminal()) graphics.fill(76, 61, 94, 79, 0xFFC6C6C6);
+            graphics.text(font, left ? "←" : "→", 81, 66, labelColor, false);
         }
         // The entity preview takes screen coordinates even inside the translated label pass.
         InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, leftPos + 26, topPos + 8,

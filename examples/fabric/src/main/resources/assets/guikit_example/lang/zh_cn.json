@@ -13,6 +13,7 @@
     "guikit_example.controls": "组件展示",
     "guikit_example.controls.theme.vanilla": "主题：原版",
     "guikit_example.controls.theme.terminal": "主题：终端",
+    "guikit_example.controls.theme.terminal_dark": "主题：暗色终端",
     "guikit_example.controls.progress": "进度",
     "guikit_example.controls.value": "数值（0–100）",
     "guikit_example.controls.hint": "拖动滑块或输入数值。",

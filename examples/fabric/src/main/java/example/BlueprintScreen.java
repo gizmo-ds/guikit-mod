@@ -73,7 +73,8 @@ final class BlueprintScreen extends MinecraftScreen {
                 .style(s -> s.gap(6).alignItems(Align.CENTER));
             var counts = Ui.row(Ui.text(state, s -> text("nodes", s.nodes().size())),
                 Ui.text(state, s -> text("wires", s.edges().size()))).style(s -> s.gap(12));
-            var graphTheme = theme() == TerminalTheme.INSTANCE ? TerminalGraphTheme.create() : VanillaGraphTheme.create();
+            var graphTheme = theme() == TerminalTheme.DARK ? TerminalGraphTheme.dark()
+                : theme() == TerminalTheme.INSTANCE ? TerminalGraphTheme.create() : VanillaGraphTheme.create();
             editor = GraphEditor.builder(graph).theme(graphTheme)
                 .onCanvasContextMenu(ctx -> ctx.showMenu(local -> menu(text("add"),
                     add(ctx, player, APPLE), add(ctx, compare, COMPARATOR), add(ctx, hud, BELL))))

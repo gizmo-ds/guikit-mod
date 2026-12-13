@@ -1,5 +1,9 @@
 package dev.aika.guil.guikit.screen;
 
+//? if >=1.21.11 {
+import com.mojang.blaze3d.platform.cursor.CursorType;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
+//?}
 import dev.aika.guil.guikit.internal.MinecraftCanvas;
 import dev.aika.guil.guikit.render.RenderQuality;
 import dev.aika.guil.ui.Element;
@@ -27,6 +31,9 @@ public final class MinecraftUi implements AutoCloseable {
     private final UiTheme theme;
     private final CodePointInput codePointInput = new CodePointInput();
     private final RenderQuality quality;
+    //? if <1.21.11 {
+    //private final LegacyCursor cursor = new LegacyCursor();
+    //?}
     private UiRuntime runtime;
 
     public MinecraftUi(Minecraft minecraft, UiTheme theme) {
@@ -45,7 +52,8 @@ public final class MinecraftUi implements AutoCloseable {
         UiRuntime current = this.runtime;
         if (current == null) {
             Element root = Objects.requireNonNull(content.get(), "content must not return null");
-            this.runtime = new UiRuntime(root, new MinecraftUiHost(this.minecraft, this.theme), width, height);
+            var host = new MinecraftUiHost(this.minecraft, this.theme);
+            this.runtime = new UiRuntime(root, host, width, height);
             this.codePointInput.clear();
         } else {
             current.resize(width, height);
@@ -59,31 +67,41 @@ public final class MinecraftUi implements AutoCloseable {
 
     //? if >=26.1 {
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        this.render(graphics, mouseX, mouseY, null);
-    }
-
-    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Runnable paintBehindOverlays) {
-        UiRuntime current = this.runtime;
-        if (current != null) {
-            var canvas = new MinecraftCanvas(graphics, this.minecraft.font);
-            canvas.quality(quality);
-            current.render(canvas, mouseX, mouseY, paintBehindOverlays);
-        }
-    }
     //?} else {
-    /*public void render(GuiGraphics graphics, int mouseX, int mouseY) {
+    //public void render(GuiGraphics graphics, int mouseX, int mouseY) {
+    //?}
         this.render(graphics, mouseX, mouseY, null);
     }
 
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, Runnable paintBehindOverlays) {
+    //? if >=26.1 {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Runnable paintBehindOverlays) {
+    //?} else {
+    //public void render(GuiGraphics graphics, int mouseX, int mouseY, Runnable paintBehindOverlays) {
+    //?}
         UiRuntime current = this.runtime;
-        if (current != null) {
-            var canvas = new MinecraftCanvas(graphics, this.minecraft.font);
-            canvas.quality(quality);
-            current.render(canvas, mouseX, mouseY, paintBehindOverlays);
+        if (current == null) return;
+        var canvas = new MinecraftCanvas(graphics, this.minecraft.font);
+        canvas.quality(quality);
+        if (!current.theme().textShadow()) canvas.textOffsetY(1);
+        current.render(canvas, mouseX, mouseY, paintBehindOverlays);
+        PointerCursor pointer = PointerCursor.at(current, mouseX, mouseY);
+        //? if >=1.21.11 {
+        switch (pointer) {
+            case HAND -> graphics.requestCursor(CursorTypes.POINTING_HAND);
+            case MOVE -> graphics.requestCursor(CursorTypes.RESIZE_ALL == CursorType.DEFAULT
+                ? CursorTypes.POINTING_HAND : CursorTypes.RESIZE_ALL);
+            case RESIZE_EW -> graphics.requestCursor(CursorTypes.RESIZE_EW == CursorType.DEFAULT
+                ? CursorTypes.POINTING_HAND : CursorTypes.RESIZE_EW);
+            case RESIZE_NS -> graphics.requestCursor(CursorTypes.RESIZE_NS == CursorType.DEFAULT
+                ? CursorTypes.POINTING_HAND : CursorTypes.RESIZE_NS);
+            case TEXT -> graphics.requestCursor(CursorTypes.IBEAM);
+            case DISABLED -> graphics.requestCursor(CursorTypes.NOT_ALLOWED);
+            case DEFAULT -> {} // Leave other widgets' cursor requests intact.
         }
+        //?} else {
+        //this.cursor.update(this.minecraft.getWindow().getWindow(), pointer);
+        //?}
     }
-    *///?}
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         UiRuntime current = this.runtime;
@@ -130,9 +148,7 @@ public final class MinecraftUi implements AutoCloseable {
         }
         UiKey mapped = MinecraftInput.mapKey(key, shortcutKey);
         if (mapped != null) {
-            if (current.keyDown(mapped, MinecraftInput.mapModifiers(modifiers))) {
-                return true;
-            }
+            if (current.keyDown(mapped, MinecraftInput.mapModifiers(modifiers))) return true;
             if (mapped == UiKey.ESCAPE) {
                 return false;
             }
@@ -177,6 +193,9 @@ public final class MinecraftUi implements AutoCloseable {
             }
         } finally {
             this.codePointInput.clear();
+            //? if <1.21.11 {
+            //this.cursor.close(this.minecraft.getWindow().getWindow());
+            //?}
         }
     }
 

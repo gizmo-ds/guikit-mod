@@ -1,5 +1,6 @@
 package dev.aika.guil.guikit.widget;
 
+import dev.aika.guil.guikit.screen.PointerCursor;
 import dev.aika.guil.ui.CustomNode;
 import dev.aika.guil.ui.CustomPainter;
 import dev.aika.guil.ui.PaintContext;
@@ -53,7 +54,7 @@ public final class PlayerHead {
         lastFrame = Long.MIN_VALUE;
         if (speed != 0) {
             follow = false;
-            node.onDrag(0, null);
+            draggable(false);
         }
         return this;
     }
@@ -62,7 +63,7 @@ public final class PlayerHead {
         follow = enabled;
         if (enabled) {
             speed = 0;
-            node.onDrag(0, null);
+            draggable(false);
         }
         return this;
     }
@@ -72,6 +73,9 @@ public final class PlayerHead {
         if (enabled) {
             follow = false;
             speed = 0;
+            PointerCursor.set(node, PointerCursor.HAND, PointerCursor.MOVE);
+        } else {
+            PointerCursor.clear(node);
         }
         node.onDrag(0, enabled ? (x, y, dx, dy) -> {
             double scale = 180.0 / Math.max(1, node.bounds().width());

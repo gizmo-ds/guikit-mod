@@ -9,6 +9,7 @@ The [Fabric example](../examples/fabric/src/main/java/example/OffhandScreen.java
 - Build the full-screen tree in `createContent`. Keep references to the panel and a non-interactive node for the slot. The tree survives resize.
 - In `init()`, call `super.init()` first. Use `registerPanel(panel)` for any area extending beyond the menu image. Clicking its visible area while carrying a stack then counts as an inside click. Repeated registration is safe.
 - Call `bindSlot(menu.getSlot(index), anchor)` to center a vanilla slot in the visible part of its anchor. Allow at least 16 × 16 logical pixels. A hidden, clipped-too-small or detached anchor parks the slot offscreen. Bind a replacement explicitly if the node is removed.
+- To frame a slot in the terminal theme, use an 18 × 18 anchor and call `TerminalTheme.paintSlot(ctx.canvas(), ctx.bounds().left(), ctx.bounds().top())` in its custom painter. The one-pixel rim leaves the center for Minecraft to draw the item.
 - Call `unbindSlot(slot)` to restore its original coordinates, for example when the panel no longer fits. `unregisterPanel(panel)` stops tracking a panel. If you override `removed()`, call `super.removed()` to restore all bound slots and dispose the tree.
 
 ## Recipe viewers

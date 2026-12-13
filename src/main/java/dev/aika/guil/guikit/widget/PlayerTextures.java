@@ -16,8 +16,9 @@ import net.minecraft.client.renderer.RenderPipelines;
 //?} else if >=1.21.2 {
 //import net.minecraft.client.renderer.RenderType;
 //?} else {
-//import com.mojang.blaze3d.systems.RenderSystem;
-//?}
+/*import com.mojang.blaze3d.systems.RenderSystem;
+import static dev.aika.guil.guikit.internal.MinecraftCanvas.withTint;
+*///?}
 import net.minecraft.client.player.AbstractClientPlayer;
 //? if >=1.21.11 {
 import net.minecraft.resources.Identifier;
@@ -115,22 +116,6 @@ final class PlayerTextures {
         //withTint(1, (float) context.opacity(), () -> projection.paint(context.bounds(), yaw, pitch, hat, context.opacity(), painter));
         //?}
     }
-
-    //? if <1.21.2 {
-    /*static void withTint(float light, float alpha, Runnable paint) {
-        float[] color = RenderSystem.getShaderColor().clone();
-        boolean blend = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_BLEND);
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(light, light, light, alpha);
-        try {
-            paint.run();
-        } finally {
-            RenderSystem.setShaderColor(color[0], color[1], color[2], color[3]);
-            if (blend) RenderSystem.enableBlend();
-            else RenderSystem.disableBlend();
-        }
-    }
-    *///?}
 
     //? if >=1.21.11 {
     static Supplier<Identifier> of(AbstractClientPlayer player) {

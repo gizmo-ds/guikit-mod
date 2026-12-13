@@ -22,7 +22,7 @@ class MinecraftHudTest {
     private final List<String> painted = new ArrayList<>();
     private final PaintCanvas canvas = new PaintCanvas() {
         public void fillRect(int left, int top, int right, int bottom, int color) { }
-        public void drawText(String text, int x, int y, int color) { painted.add(text); }
+        public void drawText(String text, int x, int y, int color, boolean shadow) { painted.add(text); }
         public void pushClip(int left, int top, int right, int bottom) { }
         public void popClip() { }
     };

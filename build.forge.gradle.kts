@@ -26,6 +26,7 @@ legacyForge {
     mods {
         register(modId) {
             sourceSet(sourceSets.main.get())
+            sourceSet(sourceSets["bundled"])
         }
     }
 }
@@ -38,7 +39,6 @@ dependencies {
 
     // ModDev adds the refmap to the JAR, but runClient loads unpacked classes.
     val client = legacyForge.runs.getByName("client")
-    client.additionalRuntimeClasspathConfiguration.extendsFrom(configurations.getByName("shadowCommon"))
     add(client.additionalRuntimeClasspathConfiguration.name, files(refmap.map { it.asFile.parentFile }))
 }
 

@@ -8,7 +8,7 @@ import dev.aika.guil.guikit.widget.MinecraftWidgets;
 import dev.aika.guil.ui.Element;
 import dev.aika.guil.ui.Ui;
 import dev.aika.guil.ui.UiNode;
-import dev.aika.guil.ui.animation.UiState;
+import dev.aika.guil.ui.UiState;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;

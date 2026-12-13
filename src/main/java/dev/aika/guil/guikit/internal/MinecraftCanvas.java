@@ -1,5 +1,8 @@
 package dev.aika.guil.guikit.internal;
 
+//? if <1.21.2 {
+//import com.mojang.blaze3d.systems.RenderSystem;
+//?}
 import dev.aika.guil.guikit.render.RenderQuality;
 import dev.aika.guil.ui.PaintCanvas;
 import dev.aika.guil.ui.UiNode;
@@ -31,6 +34,7 @@ public final class MinecraftCanvas implements PaintCanvas {
     private MarkerTilt tilt;
     private RenderQuality quality = RenderQuality.NONE;
     private int offsetX, offsetY;
+    private int textOffsetY;
 
     //? if >=26.1 {
     public MinecraftCanvas(GuiGraphicsExtractor graphics, Font font) {
@@ -40,6 +44,22 @@ public final class MinecraftCanvas implements PaintCanvas {
         this.graphics = Objects.requireNonNull(graphics, "graphics must not be null");
         this.font = Objects.requireNonNull(font, "font must not be null");
     }
+
+    //? if <1.21.2 {
+    /*public static void withTint(float light, float alpha, Runnable paint) {
+        float[] color = RenderSystem.getShaderColor().clone();
+        boolean blend = org.lwjgl.opengl.GL11.glIsEnabled(org.lwjgl.opengl.GL11.GL_BLEND);
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor(light, light, light, alpha);
+        try {
+            paint.run();
+        } finally {
+            RenderSystem.setShaderColor(color[0], color[1], color[2], color[3]);
+            if (blend) RenderSystem.enableBlend();
+            else RenderSystem.disableBlend();
+        }
+    }
+    *///?}
 
     @Override
     public <T> T unwrap(Class<T> type) {
@@ -64,6 +84,11 @@ public final class MinecraftCanvas implements PaintCanvas {
         //LegacySurface.close();
         //?}
     }
+
+    /** Align shadowless glyphs without changing line spacing or the layout of controls. */
+    public void textOffsetY(int pixels) { textOffsetY = pixels; }
+
+    public int textOffsetY(boolean shadow) { return shadow ? 0 : textOffsetY; }
 
     public void quality(RenderQuality quality) {
         this.quality = Objects.requireNonNull(quality);
@@ -146,12 +171,8 @@ public final class MinecraftCanvas implements PaintCanvas {
     }
 
     @Override
-    public void drawText(String text, int x, int y, int argb) {
-        drawText(text, x, y, argb, false);
-    }
-
-    @Override
     public void drawText(String text, int x, int y, int argb, boolean shadow) {
+        y += textOffsetY(shadow);
         int color = textColor(argb);
         if ((color >>> 24) < 4) return;
         //? if >=26.1 {

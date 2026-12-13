@@ -23,7 +23,7 @@ class PlayerHeadTest {
         };
         var canvas = new PaintCanvas() {
             public void fillRect(int left, int top, int right, int bottom, int color) { }
-            public void drawText(String text, int x, int y, int color) { }
+            public void drawText(String text, int x, int y, int color, boolean shadow) { }
             public void pushClip(int left, int top, int right, int bottom) { }
             public void popClip() { }
         };

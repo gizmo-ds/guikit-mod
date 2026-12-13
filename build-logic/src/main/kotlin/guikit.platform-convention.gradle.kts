@@ -97,8 +97,20 @@ val shadowClasspath = configurations.resolvable("shadowClasspath") {
     attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
     attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, javaVersion)
 }
-configurations.implementation { extendsFrom(shadowCommon.get()) }
-dependencies.add(shadowCommon.name, "dev.aika.guil:guil-ui:${modProperties["deps.guil"]}")
+if (modLoader == "fabric") {
+    configurations.implementation { extendsFrom(shadowCommon.get()) }
+} else {
+    // FML loads plain libraries before Mixin. Keep GUIL in the mod just as in the published JAR.
+    configurations.compileOnly { extendsFrom(shadowCommon.get()) }
+    configurations.testImplementation { extendsFrom(shadowCommon.get()) }
+    val unpackGuil = tasks.register<Sync>("unpackGuil") {
+        from(shadowClasspath.map { files -> files.map { zipTree(it) } })
+        include("dev/aika/guil/**")
+        into(layout.buildDirectory.dir("guil"))
+    }
+    sourceSets.create("bundled") { output.dir(unpackGuil) }
+}
+dependencies.add(shadowCommon.name, "dev.aika.guil:guil-graph:${modProperties["deps.guil"]}")
 
 val needsRemap = modLoader == "forge" || (modLoader == "fabric" && sc.current.parsed < "26.1")
 // Use the loader's JAR so its manifest and nested mod dependencies carry over.

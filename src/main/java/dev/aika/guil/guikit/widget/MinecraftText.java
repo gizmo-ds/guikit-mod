@@ -35,7 +35,9 @@ public record MinecraftText(Font font, Component component) implements HostText 
         if (canvas == null) return;
         List<FormattedCharSequence> lines = wrap ? font.split(component, content.width())
             : List.of(component.getVisualOrderText());
-        context.canvas().pushClip(content.left(), content.top(), content.right(), content.bottom());
+        // Move the line clip with the baseline so descenders still fit the measured line.
+        int dy = wrap ? 0 : canvas.textOffsetY(context.textShadow());
+        context.canvas().pushClip(content.left(), content.top() + dy, content.right(), content.bottom() + dy);
         try {
             int y = content.top();
             for (FormattedCharSequence line : lines) {
@@ -46,7 +48,7 @@ public record MinecraftText(Font font, Component component) implements HostText 
                     case CENTER -> extraWidth / 2;
                     case END -> extraWidth;
                 };
-                canvas.drawText(font, line, x, y, context.textColor(), context.textShadow());
+                canvas.drawText(font, line, x, y + dy, context.textColor(), context.textShadow());
                 y += font.lineHeight;
             }
         } finally {
